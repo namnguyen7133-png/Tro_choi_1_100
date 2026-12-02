@@ -1,102 +1,58 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ages 1 - 100: Khung Đen $250,000</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="black-cube">
-  <div class="header">
-    <span class="badge" id="stage-badge">VÒNG 1 • KHỞI ĐẦU</span>
-    <span class="status-info" id="alive-info">Còn lại: 100 người</span>
-    <span class="prize">$250,000</span>
-  </div>
-  <div class="tab-bar">
-    <button class="tab-btn active" id="tab-play" onclick="switchTab('play')">🎮 Chơi game</button>
-    <button class="tab-btn" id="tab-guide" onclick="switchTab('guide')">📖 Diễn giải</button>
-  </div>
-  <div id="view-guide" class="hidden guide-box">
-    <h2 id="guide-title">Lời dẫn trước & sau vòng</h2>
-    <div id="guide-content" class="guide-text"></div>
-    <div class="btn-group" style="margin-top:12px;">
-      <button class="btn-gold" onclick="speakGuide()">🔊 Đọc lời dẫn</button>
-      <a id="yt-jump-link" class="yt-btn" href="https://www.youtube.com/watch?v=l-nMKJ5J3Uc" target="_blank" rel="noopener">▶ Xem mốc video</a>
-      <button class="btn-secondary" onclick="switchTab('play')">Về vòng chơi</button>
-    </div>
-  </div>
-  <div id="view-play">
-    <div id="screen-start">
-      <h1>100 Người Trong Ô Vuông: $250,000</h1>
-      <p class="desc"><b>Cách chơi:</b> Bấm <b>Quay số</b> để lấy số (1–100), nạp hồ sơ từ <code>danhsach.txt</code> (nếu có) và tự vào vòng chơi, hoặc chọn ô tuổi.</p>
-      <div class="wheel-panel">
-        <div>QUAY SỐ THÍ SINH NGẪU NHIÊN</div>
-        <div class="wheel-number" id="lucky-num">--</div>
-        <div id="lucky-msg">Bấm "Quay số" để chọn số và bắt đầu.</div>
-        <div id="profile-card" class="profile-box hidden"></div>
-        <div class="wheel-controls">
-          <span>Từ:</span><input type="number" id="min-num" value="1" min="1" max="100">
-          <span>Đến:</span><input type="number" id="max-num" value="100" min="1" max="100">
-          <button class="btn-gold" onclick="spinLuckyNumber()">Quay số</button>
-        </div>
-      </div>
-      <div class="age-grid">
-        <div class="age-card" onclick="enterCube(14,'Nhóm dưới 18',2)"><div class="age-num">Tuổi 14</div><div class="age-role">Thật thà</div></div>
-        <div class="age-card" onclick="enterCube(30,'Nhóm tuổi 30s',3)"><div class="age-num">Tuổi 30</div><div class="age-role">Áp lực gia đình</div></div>
-        <div class="age-card" onclick="enterCube(42,'Liên minh tuổi 40',3)"><div class="age-num">Tuổi 42</div><div class="age-role">Táo bạo</div></div>
-        <div class="age-card" onclick="enterCube(47,'Liên minh tuổi 40',5)"><div class="age-num">Tuổi 47</div><div class="age-role">Chân thành</div></div>
-        <div class="age-card" onclick="enterCube(96,'Nhóm lớn tuổi',4)"><div class="age-num">Tuổi 96</div><div class="age-role">Bản lĩnh</div></div>
-      </div>
-    </div>
-    <div id="screen-bribe" class="hidden">
-      <h1>Vòng 2: Đội Trưởng ($100,000)</h1>
-      <p class="desc">Nhận $100,000 sẽ loại cả nhóm tuổi của bạn. Chọn 1 nút bên dưới:</p>
-      <div class="log-box" id="log-2"></div>
-      <div class="btn-group">
-        <button class="btn-gold" onclick="takeBribe()">Nhận $100,000</button>
-        <button class="btn-secondary" onclick="refuseBribe()">Từ chối, bảo vệ nhóm</button>
-      </div>
-    </div>
-    <div id="screen-dark" class="hidden">
-      <h1>Vòng 3: Căn Phòng Tối</h1>
-      <p class="desc">Chỉ 1 người bước ra mới thắng $250,000. Từ 2 người trở lên sẽ bị loại!</p>
-      <div class="timer-display" id="timer-dark">00:12</div>
-      <div class="log-box" id="log-3"></div>
-      <div class="btn-group">
-        <button class="btn-gold" onclick="stepOutDark()">Bước ra nhận tiền</button>
-        <button class="btn-secondary" onclick="stayInDark()">Ở lại trong rèm</button>
-      </div>
-    </div>
-    <div id="screen-briefcase" class="hidden">
-      <h1>Vòng 4: Chiếc Cặp Quyết Định</h1>
-      <p class="desc">Đối thủ bảo cặp của bạn ghi "BỊ LOẠI". Giữ cặp hay đổi cặp?</p>
-      <div class="log-box" id="log-4"></div>
-      <div class="btn-group">
-        <button class="btn-primary" onclick="bluffAndKeep()">Giữ chắc cặp</button>
-        <button class="btn-secondary" onclick="swapBriefcase()">Đổi sang cặp khác</button>
-      </div>
-    </div>
-    <div id="screen-final" class="hidden">
-      <h1>Chung Kết Top 5: Khối Lập Phương</h1>
-      <p class="desc">Hết giờ mà còn hơn 1 người, súng phun lửa sẽ đốt $250,000.</p>
-      <div class="timer-display" id="timer-final">00:15</div>
-      <div class="log-box" id="log-5"></div>
-      <div class="btn-group">
-        <button class="btn-gold" onclick="runRankedVote()">Bỏ phiếu xếp hạng</button>
-        <button class="btn-secondary" onclick="stepOutFinal()">Rút lui ($10,000)</button>
-      </div>
-    </div>
-    <div id="screen-end" class="hidden">
-      <h1 id="end-title">KẾT QUẢ</h1>
-      <p class="desc" id="end-desc"></p>
-      <button class="btn-primary" onclick="location.reload()">Chơi lại</button>
-    </div>
-  </div>
-</div>
-<script src="roster.js"></script>
-<script src="wheel.js"></script>
-<script src="narrative.js"></script>
-<script src="game.js"></script>
-</body>
-</html>
+window.CUSTOM_ROSTER = window.CUSTOM_ROSTER || {};
+
+function parseRosterText(rawText) {
+  const map = {};
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"));
+
+  lines.forEach((line, idx) => {
+    const parts = line.split("|").map((s) => s.trim());
+    const num = /^\d+$/.test(parts[0]) ? Number(parts[0]) : idx + 1;
+    map[num] = {
+      number: num,
+      name: parts[1] || parts[0],
+      age: parts[2] || "",
+      role: parts[3] || "",
+      raw: line
+    };
+  });
+  return map;
+}
+
+function setRosterStatus(text) {
+  const el = document.getElementById("roster-status");
+  if (el) el.textContent = text;
+}
+
+async function loadDefaultRosterTxt() {
+  try {
+    const res = await fetch("./danhsach.txt?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) {
+      setRosterStatus("Không tìm thấy danhsach.txt trên host — hãy bấm 'Nạp file .txt'.");
+      return;
+    }
+    const text = await res.text();
+    window.CUSTOM_ROSTER = parseRosterText(text);
+    const count = Object.keys(window.CUSTOM_ROSTER).length;
+    setRosterStatus(`Đã tự nạp ${count} hồ sơ từ danhsach.txt.`);
+  } catch (err) {
+    setRosterStatus("Chưa tự nạp được danhsach.txt — hãy bấm 'Nạp file .txt'.");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const input = document.getElementById("txt-file-input");
+  if (input) {
+    input.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      window.CUSTOM_ROSTER = parseRosterText(text);
+      const count = Object.keys(window.CUSTOM_ROSTER).length;
+      setRosterStatus(`Đã nạp ${count} hồ sơ từ "${file.name}".`);
+    });
+  }
+  loadDefaultRosterTxt();
+});
