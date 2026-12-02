@@ -1,7 +1,7 @@
 function spinLuckyNumber() {
   let min = parseInt(document.getElementById('min-num').value, 10);
   let max = parseInt(document.getElementById('max-num').value, 10);
-  if (isNaN(min) || isNaN(max)) return;
+  if (isNaN(min) || isNaN(max)) { min = 1; max = 100; }
   if (min > max) [min, max] = [max, min];
   min = Math.max(1, min);
   max = Math.min(100, max);
@@ -11,14 +11,16 @@ function spinLuckyNumber() {
   let ticks = 0;
 
   const spinInterval = setInterval(() => {
-    const rand = Math.floor(Math.random() * (max - min + 1)) + min;
-    numEl.innerText = rand;
+    numEl.innerText = Math.floor(Math.random() * (max - min + 1)) + min;
     ticks++;
     if (ticks >= 12) {
       clearInterval(spinInterval);
-      const finalNum = Math.floor(Math.random() * (max - min + 1)) + min;
-      numEl.innerText = finalNum;
-      msgEl.innerText = `Con số may mắn: ${finalNum} (từ ${min} đến ${max}).`;
+      const age = Math.floor(Math.random() * (max - min + 1)) + min;
+      numEl.innerText = age;
+      msgEl.innerText = `Bạn quay được số ${age}! Đang vào ô tuổi ${age}...`;
+      setTimeout(() => {
+        if (typeof enterCube === 'function') enterCube(age);
+      }, 700);
     }
   }, 60);
 }
