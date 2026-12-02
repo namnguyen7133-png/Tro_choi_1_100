@@ -1,5 +1,16 @@
 const TEAM_TARGET_SIZE = 80;
 
+const state = {
+  age: 47,
+  playerNumber: 47,
+  group: '',
+  trust: 3,
+  alive: 100,
+  timer: null,
+  teamMembers: [],
+  teamSize: TEAM_TARGET_SIZE
+};
+
 function getCombinedRosterPool() {
   const merged = {};
   if (typeof window !== 'undefined' && window.CUSTOM_ROSTER && typeof window.CUSTOM_ROSTER === 'object') {
@@ -64,6 +75,7 @@ function formatTeamMemberLine(member, indexLabel = '') {
 }
 
 function buildTeam80WithLeader(leaderNum, totalSize = TEAM_TARGET_SIZE) {
+  const targetCount = Math.max(1, Number(totalSize) || TEAM_TARGET_SIZE);
   const members = [];
   const capNum = Number(leaderNum) || 1;
   const leaderRec = getPersonRecord(capNum);
@@ -82,7 +94,7 @@ function buildTeam80WithLeader(leaderNum, totalSize = TEAM_TARGET_SIZE) {
   const pool = getCombinedRosterPool();
   const sortedEntries = Object.values(pool).sort((a, b) => Number(a.number) - Number(b.number));
   for (const person of sortedEntries) {
-    if (members.length >= totalSize) break;
+    if (members.length >= targetCount) break;
     const pNum = Number(person.number);
     if (!pNum || pNum === capNum) continue;
     if (members.some((m) => Number(m.number) === pNum)) continue;
@@ -98,7 +110,7 @@ function buildTeam80WithLeader(leaderNum, totalSize = TEAM_TARGET_SIZE) {
 
   // 3. Tự động bù thêm thành viên cho đủ đúng 80 người nếu thiếu
   let candidateNum = 1;
-  while (members.length < totalSize) {
+  while (members.length < targetCount) {
     const exists = members.some((m) => Number(m.number) === candidateNum);
     if (!exists) {
       const fromPool = pool[candidateNum];
@@ -114,7 +126,7 @@ function buildTeam80WithLeader(leaderNum, totalSize = TEAM_TARGET_SIZE) {
     candidateNum += 1;
   }
 
-  return members;
+  return members.slice(0, targetCount);
 }
 
 function ensureTeam80Box() {
@@ -168,10 +180,14 @@ function renderTeam80Display(members, logId = 'log-2') {
 }
 
 function refreshRosterDisplay() {
+  const pool = getCombinedRosterPool();
   [1, 2, 3, 4, 5].forEach((slotNum) => {
     const el = document.getElementById(`age-slot-${slotNum}`);
-    if (el && typeof ROSTER !== 'undefined' && ROSTER && ROSTER[slotNum]) {
-      const p = ROSTER[slotNum];
+    const p =
+      (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[slotNum]) ||
+      pool[slotNum] ||
+      null;
+    if (el && p) {
       const parts = [p.birthDate, p.birthTime, p.gender].filter(Boolean);
       el.textContent = parts.length
         ? `#${slotNum} ${p.name || 'Thí sinh'} (${parts.join(' • ')})`
@@ -183,7 +199,7 @@ function refreshRosterDisplay() {
     typeof activeProfile !== 'undefined' && activeProfile && activeProfile.number
       ? activeProfile.number
       : state.playerNumber;
-  if (currentNum && typeof ROSTER !== 'undefined' && ROSTER && ROSTER[currentNum] && typeof renderProfileByNumber === 'function') {
+  if (currentNum && (pool[currentNum] || (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[currentNum])) && typeof renderProfileByNumber === 'function') {
     renderProfileByNumber(currentNum);
   }
 }
@@ -192,9 +208,35 @@ if (typeof parseRosterText === 'function') {
   const _origParseRosterText = parseRosterText;
   parseRosterText = function (text) {
     const res = _origParseRosterText(text);
+    if (res && typeof res === 'object' && typeof window !== 'undefined') {
+      window.CUSTOM_ROSTER = { ...(window.CUSTOM_ROSTER || {}), ...res };
+    }
     refreshRosterDisplay();
     return res;
   };
+}
+
+async function fetchDefaultRosterIfNeeded() {
+  const existing = Object.keys(getCombinedRosterPool()).length;
+  if (existing > 0) {
+    refreshRosterDisplay();
+    return;
+  }
+  try {
+    const res = await fetch('./danhsach.txt?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const text = await res.text();
+    if (typeof parseRosterText === 'function') {
+      parseRosterText(text);
+    }
+    const total = Object.keys(getCombinedRosterPool()).length;
+    const statusEl = document.getElementById('roster-status');
+    if (statusEl && total > 0) {
+      statusEl.textContent = `Đã tự nạp ${total} hồ sơ từ danhsach.txt.`;
+    }
+  } catch (_) {
+    refreshRosterDisplay();
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -209,7 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof parseRosterText === 'function') {
           parseRosterText(content);
         }
-        const total = typeof ROSTER !== 'undefined' && ROSTER ? Object.keys(ROSTER).length : 0;
+        const total = Object.keys(getCombinedRosterPool()).length;
         const statusEl = document.getElementById('roster-status');
         if (statusEl) {
           statusEl.textContent = `Đã nạp ${total} hồ sơ từ "${file.name}".`;
@@ -219,18 +261,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   refreshRosterDisplay();
+  fetchDefaultRosterIfNeeded();
 });
-
-const state = {
-  age: 47,
-  playerNumber: 47,
-  group: '',
-  trust: 3,
-  alive: 100,
-  timer: null,
-  teamMembers: [],
-  teamSize: TEAM_TARGET_SIZE
-};
 
 function getGroupByAge(age) {
   if (age <= 17) return 'Nhóm dưới 18';
@@ -285,7 +317,8 @@ function spinLuckyNumber() {
 
   const msgEl = document.getElementById('lucky-msg');
   if (msgEl) {
-    const p = typeof ROSTER !== 'undefined' && ROSTER ? ROSTER[picked] : null;
+    const pool = getCombinedRosterPool();
+    const p = (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[picked]) || pool[picked] || null;
     msgEl.innerText = p && p.name
       ? `Đã chọn số ${picked}: ${p.name}. Bấm "Vào vòng chơi" để bắt đầu.`
       : `Đã chọn số ${picked}. Bấm "Vào vòng chơi" để bắt đầu.`;
