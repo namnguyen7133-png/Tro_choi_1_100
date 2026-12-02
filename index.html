@@ -14,78 +14,96 @@
     <span class="prize">$250,000</span>
   </div>
 
-  <div id="screen-start">
-    <h1>100 Người Trong Ô Vuông: Quyết Định $250,000</h1>
-    <p class="desc">Chọn độ tuổi để bước vào các vòng loại hoặc thử <b>Vòng quay số 1–100</b>.</p>
-    <div class="wheel-panel">
-      <div>VÒNG QUAY CON SỐ NGẪU NHIÊN</div>
-      <div class="wheel-number" id="lucky-num">--</div>
-      <div id="lucky-msg">Bấm "Quay số" để bốc ngẫu nhiên.</div>
-      <div class="wheel-controls">
-        <span>Từ:</span><input type="number" id="min-num" value="1" min="1" max="100">
-        <span>Đến:</span><input type="number" id="max-num" value="100" min="1" max="100">
-        <button class="btn-gold" onclick="spinLuckyNumber()">Quay số</button>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab-play" onclick="switchTab('play')">🎮 Chơi game</button>
+    <button class="tab-btn" id="tab-guide" onclick="switchTab('guide')">📖 Diễn giải & Lời dẫn</button>
+  </div>
+
+  <div id="view-guide" class="hidden guide-box">
+    <h2 id="guide-title">Lời dẫn trước & sau vòng chơi</h2>
+    <div id="guide-content" class="guide-text"></div>
+    <div class="btn-group" style="margin-top:14px;">
+      <button class="btn-gold" onclick="speakGuide()">🔊 Đọc lời dẫn</button>
+      <a id="yt-jump-link" class="yt-btn" href="https://www.youtube.com/watch?v=l-nMKJ5J3Uc" target="_blank" rel="noopener">▶ Xem mốc video</a>
+      <button class="btn-secondary" onclick="switchTab('play')">Quay lại vòng chơi</button>
+    </div>
+  </div>
+
+  <div id="view-play">
+    <div id="screen-start">
+      <h1>100 Người Trong Ô Vuông: Quyết Định $250,000</h1>
+      <p class="desc">Xem tab <b>Diễn giải & Lời dẫn</b> để đọc lời dẫn như video, quay số 1–100 hoặc chọn tuổi để vào cuộc chơi.</p>
+      <div class="wheel-panel">
+        <div>VÒNG QUAY CON SỐ NGẪU NHIÊN</div>
+        <div class="wheel-number" id="lucky-num">--</div>
+        <div id="lucky-msg">Bấm "Quay số" để bốc ngẫu nhiên.</div>
+        <div class="wheel-controls">
+          <span>Từ:</span><input type="number" id="min-num" value="1" min="1" max="100">
+          <span>Đến:</span><input type="number" id="max-num" value="100" min="1" max="100">
+          <button class="btn-gold" onclick="spinLuckyNumber()">Quay số</button>
+        </div>
+      </div>
+      <div class="age-grid">
+        <div class="age-card" onclick="enterCube(14,'Nhóm trẻ',2)"><div class="age-num">Tuổi 14</div><div class="age-role">Thật thà</div></div>
+        <div class="age-card" onclick="enterCube(30,'Hàng 30',3)"><div class="age-num">Tuổi 30</div><div class="age-role">Áp lực gia đình</div></div>
+        <div class="age-card" onclick="enterCube(42,'Liên minh 40',3)"><div class="age-num">Tuổi 42</div><div class="age-role">Táo bạo</div></div>
+        <div class="age-card" onclick="enterCube(47,'Liên minh 40',5)"><div class="age-num">Tuổi 47</div><div class="age-role">Chân thành</div></div>
+        <div class="age-card" onclick="enterCube(96,'Lão làng',4)"><div class="age-num">Tuổi 96</div><div class="age-role">Bản lĩnh</div></div>
       </div>
     </div>
-    <div class="age-grid">
-      <div class="age-card" onclick="enterCube(14,'Nhóm trẻ',2)"><div class="age-num">Tuổi 14</div><div class="age-role">Thật thà</div></div>
-      <div class="age-card" onclick="enterCube(30,'Hàng 30',3)"><div class="age-num">Tuổi 30</div><div class="age-role">Áp lực gia đình</div></div>
-      <div class="age-card" onclick="enterCube(42,'Liên minh 40',3)"><div class="age-num">Tuổi 42</div><div class="age-role">Táo bạo</div></div>
-      <div class="age-card" onclick="enterCube(47,'Liên minh 40',5)"><div class="age-num">Tuổi 47</div><div class="age-role">Chân thành</div></div>
-      <div class="age-card" onclick="enterCube(96,'Lão làng',4)"><div class="age-num">Tuổi 96</div><div class="age-role">Bản lĩnh</div></div>
-    </div>
-  </div>
 
-  <div id="screen-bribe" class="hidden">
-    <h1>Vòng 2: Đội Trưởng ($100,000)</h1>
-    <p class="desc">Nhận $100,000 sẽ loại cả hàng tuổi của bạn. Bạn chọn gì?</p>
-    <div class="log-box" id="log-2"></div>
-    <div class="btn-group">
-      <button class="btn-gold" onclick="takeBribe()">Nhận $100,000</button>
-      <button class="btn-secondary" onclick="refuseBribe()">Từ chối, bảo vệ nhóm</button>
+    <div id="screen-bribe" class="hidden">
+      <h1>Vòng 2: Đội Trưởng ($100,000)</h1>
+      <p class="desc">Nhận $100,000 sẽ loại cả hàng tuổi của bạn. Bạn chọn gì?</p>
+      <div class="log-box" id="log-2"></div>
+      <div class="btn-group">
+        <button class="btn-gold" onclick="takeBribe()">Nhận $100,000</button>
+        <button class="btn-secondary" onclick="refuseBribe()">Từ chối, bảo vệ nhóm</button>
+      </div>
     </div>
-  </div>
 
-  <div id="screen-dark" class="hidden">
-    <h1>Vòng 3: Căn Phòng Tối</h1>
-    <p class="desc">Chỉ duy nhất bạn bước ra mới thắng $250,000. Từ 2 người trở lên sẽ bị loại!</p>
-    <div class="timer-display" id="timer-dark">00:12</div>
-    <div class="log-box" id="log-3"></div>
-    <div class="btn-group">
-      <button class="btn-gold" onclick="stepOutDark()">Bước ra nhận tiền</button>
-      <button class="btn-secondary" onclick="stayInDark()">Ở lại trong rèm</button>
+    <div id="screen-dark" class="hidden">
+      <h1>Vòng 3: Căn Phòng Tối</h1>
+      <p class="desc">Chỉ duy nhất bạn bước ra mới thắng $250,000. Từ 2 người trở lên sẽ bị loại!</p>
+      <div class="timer-display" id="timer-dark">00:12</div>
+      <div class="log-box" id="log-3"></div>
+      <div class="btn-group">
+        <button class="btn-gold" onclick="stepOutDark()">Bước ra nhận tiền</button>
+        <button class="btn-secondary" onclick="stayInDark()">Ở lại trong rèm</button>
+      </div>
     </div>
-  </div>
 
-  <div id="screen-briefcase" class="hidden">
-    <h1>Vòng 4: Chiếc Cặp Quyết Định</h1>
-    <p class="desc">Đối thủ bảo cặp của bạn ghi "BỊ LOẠI". Bạn giữ cặp hay đổi cặp?</p>
-    <div class="log-box" id="log-4"></div>
-    <div class="btn-group">
-      <button class="btn-primary" onclick="bluffAndKeep()">Giữ chắc cặp</button>
-      <button class="btn-secondary" onclick="swapBriefcase()">Đổi sang cặp khác</button>
+    <div id="screen-briefcase" class="hidden">
+      <h1>Vòng 4: Chiếc Cặp Quyết Định</h1>
+      <p class="desc">Đối thủ bảo cặp của bạn ghi "BỊ LOẠI". Bạn giữ cặp hay đổi cặp?</p>
+      <div class="log-box" id="log-4"></div>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="bluffAndKeep()">Giữ chắc cặp</button>
+        <button class="btn-secondary" onclick="swapBriefcase()">Đổi sang cặp khác</button>
+      </div>
     </div>
-  </div>
 
-  <div id="screen-final" class="hidden">
-    <h1>Chung Kết Top 5: Khối Lập Phương</h1>
-    <p class="desc">Hết giờ mà còn hơn 1 người, súng phun lửa sẽ đốt $250,000.</p>
-    <div class="timer-display" id="timer-final">00:15</div>
-    <div class="log-box" id="log-5"></div>
-    <div class="btn-group">
-      <button class="btn-gold" onclick="runRankedVote()">Bỏ phiếu xếp hạng</button>
-      <button class="btn-secondary" onclick="stepOutFinal()">Rút lui ($10,000)</button>
+    <div id="screen-final" class="hidden">
+      <h1>Chung Kết Top 5: Khối Lập Phương</h1>
+      <p class="desc">Hết giờ mà còn hơn 1 người, súng phun lửa sẽ đốt $250,000.</p>
+      <div class="timer-display" id="timer-final">00:15</div>
+      <div class="log-box" id="log-5"></div>
+      <div class="btn-group">
+        <button class="btn-gold" onclick="runRankedVote()">Bỏ phiếu xếp hạng</button>
+        <button class="btn-secondary" onclick="stepOutFinal()">Rút lui ($10,000)</button>
+      </div>
     </div>
-  </div>
 
-  <div id="screen-end" class="hidden">
-    <h1 id="end-title">KẾT QUẢ</h1>
-    <p class="desc" id="end-desc"></p>
-    <button class="btn-primary" onclick="location.reload()">Chơi lại</button>
+    <div id="screen-end" class="hidden">
+      <h1 id="end-title">KẾT QUẢ</h1>
+      <p class="desc" id="end-desc"></p>
+      <button class="btn-primary" onclick="location.reload()">Chơi lại</button>
+    </div>
   </div>
 </div>
 
 <script src="wheel.js"></script>
+<script src="narrative.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
