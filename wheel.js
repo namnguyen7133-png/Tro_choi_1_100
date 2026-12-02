@@ -17,10 +17,13 @@ function spinLuckyNumber() {
       clearInterval(spinInterval);
       const age = Math.floor(Math.random() * (max - min + 1)) + min;
       numEl.innerText = age;
-      msgEl.innerText = `Bạn quay được số ${age}! Đang vào ô tuổi ${age}...`;
+      if (typeof renderProfileByNumber === 'function') renderProfileByNumber(age);
+      const label = (typeof activeProfile !== 'undefined' && activeProfile && activeProfile.name)
+        ? `${activeProfile.name} (số ${age})` : `số ${age}`;
+      msgEl.innerText = `Quay trúng ${label}! Đang vào vòng chơi...`;
       setTimeout(() => {
         if (typeof enterCube === 'function') enterCube(age);
-      }, 700);
+      }, 1100);
     }
   }, 60);
 }
