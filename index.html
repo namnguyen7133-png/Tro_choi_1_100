@@ -221,6 +221,50 @@
     text-align: center;
   }
 
+  .repo-roster-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #141720;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .repo-roster-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .repo-roster-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .repo-roster-row select,
+  .repo-roster-row input[type="text"] {
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0d0f14;
+    color: #fff;
+    font-size: 0.94rem;
+  }
+
+  .repo-roster-row select {
+    min-width: 190px;
+  }
+
+  .repo-roster-row input[type="text"] {
+    flex: 1 1 210px;
+    min-width: 170px;
+  }
+
   .btn-group {
     display: flex;
     flex-wrap: wrap;
@@ -431,7 +475,7 @@
     <div id="screen-start">
       <h1>100 Người Trong Ô Vuông: $250,000</h1>
       <p class="desc">
-        <b>Cách chơi nhanh:</b> Hệ thống tự đọc file <code>danhsach.txt</code> cùng thư mục (hoặc bạn bấm <b>Nạp file .txt</b>). Bấm <b>Quay số</b> để chọn thí sinh và vào vòng chơi, hoặc chọn trực tiếp một ô tuổi bên dưới.
+        <b>Cách chơi nhanh:</b> Hệ thống tự đọc file <code>danhsach.txt</code> cùng thư mục (hoặc bạn chọn danh sách khác ngay trong repo / bấm <b>Nạp file .txt</b>). Bấm <b>Quay số</b> để chọn thí sinh và vào vòng chơi, hoặc chọn trực tiếp một ô tuổi bên dưới.
       </p>
 
       <div class="wheel-panel">
@@ -447,6 +491,23 @@
           <input type="number" id="max-num" value="100" min="1" max="100">
           <button class="btn-gold" onclick="spinLuckyNumber()">Quay số</button>
           <button class="btn-primary" id="btn-start-with-selected" onclick="startGameWithCurrentPlayer()">Vào vòng chơi</button>
+        </div>
+
+        <div class="repo-roster-box">
+          <div class="repo-roster-title">DANH SÁCH TRONG REPO (namnguyen7133-png/Tro_choi_1_100)</div>
+          <div class="repo-roster-row">
+            <select id="repo-roster-select" onchange="onSelectRepoRoster()">
+              <option value="danhsach.txt">danhsach.txt (Mặc định)</option>
+              <option value="danhsach-2.txt">danhsach-2.txt</option>
+              <option value="danhsach-du-phong.txt">danhsach-du-phong.txt</option>
+            </select>
+            <button type="button" class="btn-gold" onclick="loadSelectedRepoRoster()">Nạp danh sách chọn</button>
+            <button type="button" class="btn-secondary" onclick="scanRepoRosterFiles()">🔎 Dò file .txt trong repo</button>
+          </div>
+          <div class="repo-roster-row">
+            <input type="text" id="repo-roster-input" placeholder="Nhập tên file .txt trong repo (vd: danhsach_moi.txt)">
+            <button type="button" class="btn-primary" onclick="loadRosterFromRepo()">Nạp theo tên/URL</button>
+          </div>
         </div>
 
         <div class="btn-group">
@@ -569,12 +630,14 @@
 window.CUSTOM_ROSTER = window.CUSTOM_ROSTER || {};
 
 const TEAM_TARGET_SIZE = 80;
+const REPO_OWNER = "namnguyen7133-png";
+const REPO_NAME = "Tro_choi_1_100";
 
 const STAGE_GUIDES = {
   start: {
     title: "Vòng 1 — Khởi đầu & Nạp danh sách thí sinh",
     html: `
-      <p><b>Mục tiêu:</b> Nạp danh sách từ <code>danhsach.txt</code> (hoặc chọn file <code>.txt</code>), quay số hoặc chọn ô thí sinh để vào Vòng 2.</p>
+      <p><b>Mục tiêu:</b> Nạp danh sách từ <code>danhsach.txt</code>, chọn file <code>.txt</code> khác trong repo, hoặc nạp file từ máy tính, sau đó quay số hoặc chọn ô thí sinh để vào Vòng 2.</p>
       <ul>
         <li>Định dạng mỗi dòng: <code>Số | Họ tên | Ngày sinh | Giờ sinh | Giới tính</code>.</li>
         <li>Khi vào Vòng 2, người chơi hiện tại luôn được đưa lên làm <b>Đội trưởng (Vị trí #1)</b> và tự động đủ đội hình <b>80 người</b>.</li>
@@ -632,6 +695,7 @@ const gameState = {
   stage: "start",
   aliveCount: 100,
   selectedNumber: null,
+  activeRosterFile: "danhsach.txt",
   player: {
     number: 1,
     name: "Thí sinh #1",
@@ -804,22 +868,103 @@ function setRosterStatus(text) {
   if (el) el.innerHTML = text;
 }
 
-async function loadDefaultRosterTxt() {
+function resolveRepoRosterUrl(rawTarget) {
+  const cleaned = String(rawTarget || "danhsach.txt").trim();
+  if (!cleaned) return "./danhsach.txt?t=" + Date.now();
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned + (cleaned.includes("?") ? "&" : "?") + "t=" + Date.now();
+  }
+  const normalized = cleaned.replace(/^\.?\//, "");
+  return `./${normalized}?t=` + Date.now();
+}
+
+async function applyRosterFromSource(rawTarget, sourceLabel) {
+  const target = String(rawTarget || "danhsach.txt").trim() || "danhsach.txt";
+  const url = resolveRepoRosterUrl(target);
   try {
-    const res = await fetch("./danhsach.txt?t=" + Date.now(), { cache: "no-store" });
+    const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) {
-      setRosterStatus("Không tìm thấy <code>danhsach.txt</code> trên host — hãy bấm <b>Nạp file .txt</b>.");
+      setRosterStatus(`Không tìm thấy <code>${escapeHtml(target)}</code> trong repo — hãy kiểm tra tên file hoặc bấm <b>Nạp file .txt</b>.`);
       refreshAgeCardsWithRoster();
-      return;
+      return false;
     }
     const text = await res.text();
     window.CUSTOM_ROSTER = parseRosterText(text);
     const count = Object.keys(window.CUSTOM_ROSTER).length;
-    setRosterStatus(`Đã tự nạp <b>${count}</b> hồ sơ từ <code>danhsach.txt</code>.`);
+    gameState.activeRosterFile = target;
+    setRosterStatus(`Đã nạp <b>${count}</b> hồ sơ từ <code>${escapeHtml(target)}</code> (${escapeHtml(sourceLabel || "Repo")}).`);
     refreshAgeCardsWithRoster();
+    return true;
   } catch (err) {
-    setRosterStatus("Chưa tự nạp được <code>danhsach.txt</code> — hãy bấm <b>Nạp file .txt</b>.");
+    setRosterStatus(`Chưa tải được <code>${escapeHtml(target)}</code> — hãy kiểm tra kết nối hoặc bấm <b>Nạp file .txt</b>.`);
     refreshAgeCardsWithRoster();
+    return false;
+  }
+}
+
+async function loadDefaultRosterTxt() {
+  const selectEl = document.getElementById("repo-roster-select");
+  if (selectEl) selectEl.value = "danhsach.txt";
+  await applyRosterFromSource("danhsach.txt", "Mặc định repo");
+}
+
+function onSelectRepoRoster() {
+  const selectEl = document.getElementById("repo-roster-select");
+  const inputEl = document.getElementById("repo-roster-input");
+  if (selectEl && inputEl) {
+    inputEl.value = selectEl.value;
+  }
+}
+
+async function loadSelectedRepoRoster() {
+  const selectEl = document.getElementById("repo-roster-select");
+  const chosen = (selectEl && selectEl.value) || "danhsach.txt";
+  await applyRosterFromSource(chosen, "Danh sách chọn trong repo");
+}
+
+async function loadRosterFromRepo() {
+  const inputEl = document.getElementById("repo-roster-input");
+  const selectEl = document.getElementById("repo-roster-select");
+  const typed = (inputEl && inputEl.value.trim()) || (selectEl && selectEl.value) || "danhsach.txt";
+  await applyRosterFromSource(typed, "Nhập từ repo");
+}
+
+async function scanRepoRosterFiles() {
+  const selectEl = document.getElementById("repo-roster-select");
+  if (!selectEl) return;
+  const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/`;
+  setRosterStatus(`Đang dò các file <code>.txt</code> trong repo <code>${REPO_OWNER}/${REPO_NAME}</code>...`);
+  try {
+    const res = await fetch(apiUrl, { cache: "no-store" });
+    if (!res.ok) {
+      setRosterStatus(`Không gọi được API repo lúc này — bạn vẫn có thể chọn danh sách có sẵn hoặc gõ tên file <code>.txt</code>.`);
+      return;
+    }
+    const items = await res.json();
+    const txtFiles = Array.isArray(items)
+      ? items
+          .filter((item) => item && item.type === "file" && /\.txt$/i.test(item.name || ""))
+          .map((item) => item.name)
+      : [];
+
+    const existingValues = new Set(Array.from(selectEl.options).map((opt) => opt.value));
+    const merged = Array.from(new Set(["danhsach.txt", ...existingValues, ...txtFiles]));
+
+    selectEl.innerHTML = "";
+    merged.forEach((fname) => {
+      const opt = document.createElement("option");
+      opt.value = fname;
+      opt.textContent = fname === "danhsach.txt" ? "danhsach.txt (Mặc định)" : fname;
+      selectEl.appendChild(opt);
+    });
+
+    if (gameState.activeRosterFile && merged.includes(gameState.activeRosterFile)) {
+      selectEl.value = gameState.activeRosterFile;
+    }
+
+    setRosterStatus(`Đã tìm thấy <b>${txtFiles.length || merged.length}</b> file <code>.txt</code> trong repo. Hãy chọn và bấm <b>Nạp danh sách chọn</b>.`);
+  } catch (err) {
+    setRosterStatus(`Chưa dò tự động được file <code>.txt</code> — bạn có thể nhập tên file trực tiếp ở ô bên dưới.`);
   }
 }
 
@@ -1110,6 +1255,7 @@ function speakGuide() {
 
 document.addEventListener("DOMContentLoaded", () => {
   updateGuideForStage("start");
+  onSelectRepoRoster();
   const fileInput = document.getElementById("txt-file-input");
   if (fileInput) {
     fileInput.addEventListener("change", async (e) => {
@@ -1118,7 +1264,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const text = await file.text();
       window.CUSTOM_ROSTER = parseRosterText(text);
       const count = Object.keys(window.CUSTOM_ROSTER).length;
-      setRosterStatus(`Đã nạp <b>${count}</b> hồ sơ từ file <code>${escapeHtml(file.name)}</code>.`);
+      gameState.activeRosterFile = file.name;
+      setRosterStatus(`Đã nạp <b>${count}</b> hồ sơ từ file máy tính <code>${escapeHtml(file.name)}</code>.`);
       refreshAgeCardsWithRoster();
     });
   }
