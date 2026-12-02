@@ -11,8 +11,8 @@
     --bg-panel: #191b22;
     --bg-card: #20232d;
     --border: #2e3342;
-    --text: #f3f4f6;
-    --muted: #a1a7b8;
+    --text: #f8fafc;
+    --muted: #b6becf;
     --gold: #f59e0b;
     --gold-hover: #fbbf24;
     --red: #ef4444;
@@ -26,12 +26,12 @@
 
   body {
     margin: 0;
-    padding: 14px;
+    padding: 12px;
     background: var(--bg-outer);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.55;
+    font-size: clamp(16px, 4.2vw, 18px);
+    line-height: 1.62;
     display: flex;
     justify-content: center;
     min-height: 100vh;
@@ -43,7 +43,7 @@
     background: var(--bg-cube);
     border: 2px solid var(--border);
     border-radius: 14px;
-    padding: 16px;
+    padding: clamp(14px, 3.8vw, 20px);
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
   }
 
@@ -56,36 +56,36 @@
     background: var(--bg-panel);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px 14px;
+    padding: 12px 14px;
     margin-bottom: 12px;
   }
 
   .badge {
     background: var(--red);
     color: #fff;
-    font-weight: 700;
-    font-size: 0.85rem;
-    padding: 4px 10px;
+    font-weight: 800;
+    font-size: clamp(0.88rem, 3.4vw, 0.98rem);
+    padding: 5px 11px;
     border-radius: 6px;
     letter-spacing: 0.3px;
   }
 
   .status-info {
     color: var(--muted);
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: clamp(0.95rem, 3.6vw, 1.05rem);
+    font-weight: 700;
   }
 
   .prize {
     color: var(--gold);
-    font-weight: 800;
-    font-size: 1.1rem;
+    font-weight: 900;
+    font-size: clamp(1.1rem, 4vw, 1.25rem);
   }
 
   .tab-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 10px;
     margin-bottom: 14px;
   }
 
@@ -93,11 +93,12 @@
     background: var(--bg-panel);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 1rem;
-    font-weight: 700;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: clamp(1rem, 3.8vw, 1.1rem);
+    font-weight: 800;
     cursor: pointer;
+    min-height: 48px;
   }
 
   .tab-btn.active {
@@ -112,93 +113,94 @@
 
   h1 {
     margin: 6px 0 10px;
-    font-size: 1.45rem;
-    line-height: 1.3;
+    font-size: clamp(1.45rem, 5.4vw, 1.9rem);
+    line-height: 1.28;
     color: #ffffff;
   }
 
   h2 {
-    margin: 0 0 8px;
-    font-size: 1.2rem;
+    margin: 14px 0 8px;
+    font-size: clamp(1.2rem, 4.4vw, 1.4rem);
+    line-height: 1.32;
     color: var(--gold);
   }
 
   h3 {
     margin: 12px 0 6px;
-    font-size: 1.05rem;
+    font-size: clamp(1.06rem, 4vw, 1.2rem);
     color: #fff;
   }
 
   .desc {
-    color: #d8dce8;
-    font-size: 0.98rem;
+    color: #e2e8f0;
+    font-size: clamp(1rem, 3.9vw, 1.12rem);
     margin: 8px 0 14px;
   }
 
   .guide-box {
     background: var(--bg-panel);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
+    border-radius: 12px;
+    padding: 16px;
   }
 
   .guide-text p, .guide-text li {
-    color: #e2e6f0;
-    font-size: 0.96rem;
-    margin-bottom: 6px;
+    color: #f1f5f9;
+    font-size: clamp(0.98rem, 3.8vw, 1.1rem);
+    margin-bottom: 8px;
   }
 
   .guide-text ul {
-    padding-left: 20px;
-    margin: 6px 0 12px;
+    padding-left: 22px;
+    margin: 8px 0 14px;
   }
 
   .wheel-panel {
     background: var(--bg-panel);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 16px;
+    padding: clamp(14px, 4vw, 20px);
     text-align: center;
     margin-bottom: 14px;
   }
 
   .wheel-label {
-    font-size: 0.9rem;
-    font-weight: 700;
-    letter-spacing: 0.8px;
+    font-size: clamp(0.92rem, 3.5vw, 1.05rem);
+    font-weight: 800;
+    letter-spacing: 0.7px;
     color: var(--muted);
   }
 
   .wheel-number {
-    font-size: 2.6rem;
+    font-size: clamp(2.6rem, 10vw, 3.4rem);
     font-weight: 900;
     color: var(--gold);
-    margin: 6px 0;
+    margin: 8px 0;
     letter-spacing: 2px;
   }
 
   #lucky-msg {
-    font-size: 1rem;
-    color: #e5e7eb;
-    margin-bottom: 10px;
+    font-size: clamp(1rem, 3.9vw, 1.12rem);
+    color: #f1f5f9;
+    margin-bottom: 12px;
   }
 
   .profile-box {
     background: var(--bg-card);
-    border: 1px solid #3c4357;
+    border: 1px solid #475069;
     border-radius: 10px;
-    padding: 12px;
-    margin: 10px auto 12px;
+    padding: 14px;
+    margin: 12px auto 14px;
     text-align: left;
-    max-width: 560px;
-    font-size: 0.96rem;
+    max-width: 580px;
+    font-size: clamp(0.98rem, 3.8vw, 1.08rem);
   }
 
   .profile-name {
-    font-size: 1.12rem;
+    font-size: clamp(1.12rem, 4.2vw, 1.28rem);
     font-weight: 800;
     color: var(--gold);
-    margin-bottom: 4px;
+    margin-bottom: 6px;
   }
 
   .wheel-controls {
@@ -206,24 +208,27 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
     margin-top: 10px;
+    font-size: clamp(0.98rem, 3.8vw, 1.08rem);
   }
 
   .wheel-controls input[type="number"] {
-    width: 72px;
+    width: 80px;
+    min-height: 46px;
     padding: 8px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: #0f1117;
     color: #fff;
-    font-size: 1rem;
+    font-size: 1.05rem;
+    font-weight: 700;
     text-align: center;
   }
 
   .repo-roster-box {
-    margin-top: 12px;
-    padding: 12px;
+    margin-top: 14px;
+    padding: 14px;
     border-radius: 10px;
     background: #141720;
     border: 1px solid var(--border);
@@ -231,38 +236,40 @@
   }
 
   .repo-roster-title {
-    font-size: 0.92rem;
-    font-weight: 700;
+    font-size: clamp(0.96rem, 3.7vw, 1.08rem);
+    font-weight: 800;
     color: var(--gold);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .repo-roster-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     align-items: center;
     justify-content: center;
-    margin-top: 8px;
+    margin-top: 10px;
   }
 
   .repo-roster-row select,
   .repo-roster-row input[type="text"] {
-    padding: 9px 10px;
+    min-height: 46px;
+    padding: 10px 12px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: #0d0f14;
     color: #fff;
-    font-size: 0.94rem;
+    font-size: clamp(0.96rem, 3.7vw, 1.05rem);
   }
 
   .repo-roster-row select {
-    min-width: 190px;
+    flex: 1 1 200px;
+    min-width: 180px;
   }
 
   .repo-roster-row input[type="text"] {
-    flex: 1 1 210px;
-    min-width: 170px;
+    flex: 1 1 220px;
+    min-width: 180px;
   }
 
   .btn-group {
@@ -270,15 +277,16 @@
     flex-wrap: wrap;
     gap: 10px;
     justify-content: center;
-    margin-top: 12px;
+    margin-top: 14px;
   }
 
-  button, .yt-btn {
+  button, .yt-btn, label.btn-secondary {
+    min-height: 48px;
     border: none;
-    border-radius: 8px;
-    padding: 11px 16px;
-    font-size: 0.98rem;
-    font-weight: 700;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: clamp(0.98rem, 3.8vw, 1.08rem);
+    font-weight: 800;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
@@ -303,8 +311,8 @@
 
   .btn-secondary {
     background: #2a2f3d;
-    color: #f3f4f6;
-    border: 1px solid #3e4559;
+    color: #f8fafc;
+    border: 1px solid #444c63;
   }
 
   .yt-btn {
@@ -314,27 +322,27 @@
 
   .roster-status-box {
     margin-top: 12px;
-    padding: 10px 12px;
+    padding: 12px;
     border-radius: 8px;
     background: #12141b;
-    border: 1px dashed #3b4256;
-    font-size: 0.95rem;
-    color: #cbd5e1;
+    border: 1px dashed #465069;
+    font-size: clamp(0.96rem, 3.7vw, 1.06rem);
+    color: #e2e8f0;
     text-align: center;
   }
 
   .age-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 12px;
     margin-top: 12px;
   }
 
   .age-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
+    border-radius: 12px;
+    padding: 14px;
     cursor: pointer;
     transition: border-color 0.15s, transform 0.15s;
   }
@@ -345,51 +353,52 @@
   }
 
   .age-num {
-    font-size: 1.12rem;
-    font-weight: 800;
+    font-size: clamp(1.15rem, 4.3vw, 1.3rem);
+    font-weight: 900;
     color: var(--gold);
   }
 
   .age-role {
-    font-size: 0.92rem;
-    color: #e2e8f0;
-    margin-top: 2px;
+    font-size: clamp(0.98rem, 3.8vw, 1.08rem);
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-top: 3px;
   }
 
   .age-person {
-    font-size: 0.88rem;
-    color: var(--muted);
-    margin-top: 6px;
-    border-top: 1px solid #2d3242;
-    padding-top: 6px;
+    font-size: clamp(0.94rem, 3.6vw, 1.04rem);
+    color: #cbd5e1;
+    margin-top: 8px;
+    border-top: 1px solid #32384b;
+    padding-top: 8px;
   }
 
   .timer-display {
-    font-size: 2rem;
+    font-size: clamp(2.2rem, 8.5vw, 2.8rem);
     font-weight: 900;
     text-align: center;
     color: var(--gold);
     background: #0d0f14;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px;
-    margin: 10px 0;
+    border-radius: 12px;
+    padding: 10px;
+    margin: 12px 0;
   }
 
   .log-box {
     background: #0d0f14;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    min-height: 150px;
-    max-height: 280px;
+    border-radius: 12px;
+    padding: 14px;
+    min-height: 160px;
+    max-height: 300px;
     overflow-y: auto;
-    font-size: 0.95rem;
+    font-size: clamp(0.98rem, 3.8vw, 1.08rem);
   }
 
   .log-line {
-    padding: 6px 0;
-    border-bottom: 1px solid #1d212d;
+    padding: 8px 0;
+    border-bottom: 1px solid #1e2332;
   }
 
   .log-line:last-child {
@@ -397,35 +406,35 @@
   }
 
   .team-roster-panel {
-    margin-top: 12px;
+    margin-top: 14px;
     background: var(--bg-panel);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
+    border-radius: 12px;
+    padding: 14px;
   }
 
   .team-leader-banner {
     background: #242836;
     border: 1px solid var(--gold);
     border-radius: 8px;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-    font-size: 0.95rem;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: clamp(0.98rem, 3.8vw, 1.08rem);
   }
 
   .team-list-scroll {
-    max-height: 220px;
+    max-height: 240px;
     overflow-y: auto;
     background: #0d0f14;
     border: 1px solid #232836;
     border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 0.9rem;
+    padding: 10px 12px;
+    font-size: clamp(0.95rem, 3.6vw, 1.04rem);
   }
 
   .team-member-row {
-    padding: 4px 0;
-    border-bottom: 1px dashed #1d2230;
+    padding: 6px 0;
+    border-bottom: 1px dashed #1f2536;
   }
 
   .team-member-row:last-child {
@@ -436,15 +445,15 @@
     background: var(--bg-panel);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 14px;
-    margin-top: 14px;
+    padding: 16px;
+    margin-top: 16px;
   }
 
   .detail-guide summary {
     font-weight: 800;
     color: var(--gold);
     cursor: pointer;
-    font-size: 1rem;
+    font-size: clamp(1.02rem, 4vw, 1.15rem);
   }
 </style>
 </head>
@@ -475,13 +484,13 @@
     <div id="screen-start">
       <h1>100 Người Trong Ô Vuông: $250,000</h1>
       <p class="desc">
-        <b>Cách chơi nhanh:</b> Hệ thống tự đọc file <code>danhsach.txt</code> cùng thư mục (hoặc bạn chọn danh sách khác ngay trong repo / bấm <b>Nạp file .txt</b>). Bấm <b>Quay số</b> để chọn thí sinh và vào vòng chơi, hoặc chọn trực tiếp một ô tuổi bên dưới.
+        <b>100 con người, 1 khối lập phương và $250,000 tiền mặt.</b> Nạp danh sách từ <code>danhsach.txt</code> (hoặc chọn file <code>.txt</code> trong repo / máy tính), bấm <b>Quay số</b> để gọi tên người bước vào lồng thử thách, hoặc chạm trực tiếp một ô thí sinh bên dưới.
       </p>
 
       <div class="wheel-panel">
         <div class="wheel-label">QUAY SỐ THÍ SINH NGẪU NHIÊN</div>
         <div class="wheel-number" id="lucky-num">--</div>
-        <div id="lucky-msg">Bấm "Quay số" để chọn số và bắt đầu.</div>
+        <div id="lucky-msg">Bấm "Quay số" để gọi tên thí sinh bước vào cuộc chơi.</div>
         <div id="profile-card" class="profile-box hidden"></div>
 
         <div class="wheel-controls">
@@ -521,7 +530,7 @@
         </div>
       </div>
 
-      <h2>Hoặc chọn trực tiếp ô tuổi để vào chơi</h2>
+      <h2>Hoặc chạm trực tiếp một hồ sơ để nhập vai</h2>
       <div class="age-grid" id="age-grid">
         <div class="age-card" data-slot="1" onclick="enterCube(14,'Nhóm dưới 18',2,1)">
           <div class="age-num">Tuổi 14</div>
@@ -558,12 +567,12 @@
           <p><code>Số | Họ tên | Ngày sinh | Giờ sinh | Giới tính</code></p>
           <p>Ví dụ: <code>1 | Nguyễn Minh Anh | 12/05/2012 | 07:15 | Nữ</code></p>
 
-          <h3>2. Luật đi qua 4 vòng thử thách ($250,000)</h3>
+          <h3>2. Nhịp căng thẳng qua từng vòng ($250,000)</h3>
           <ul>
-            <li><b>Vòng 2 — Đội Trưởng ($100,000):</b> Bạn là Đội trưởng đứng đầu đội 80 người. Nhận $100,000 sẽ loại cả đội 80 người của bạn; từ chối để bảo vệ đội và đi tiếp.</li>
-            <li><b>Vòng 3 — Căn Phòng Tối:</b> Chỉ đúng <b>1 người</b> bước ra mới giành giải. Nếu từ 2 người trở lên cùng bước ra trong lúc đếm ngược, tất cả bị loại.</li>
-            <li><b>Vòng 4 — Chiếc Cặp Quyết Định:</b> Đối thủ tâm lý cảnh báo cặp của bạn chứa thẻ "BỊ LOẠI". Bạn chọn giữ nguyên cặp hoặc đổi sang cặp khác.</li>
-            <li><b>Chung Kết Top 5 — Khối Lập Phương:</b> Nếu hết giờ mà còn hơn 1 người chưa chốt, giải thưởng có nguy cơ bị thiêu rụi. Bạn có thể bỏ phiếu xếp hạng hoặc rút lui an toàn với $10,000.</li>
+            <li><b>Vòng 2 — Cám Dỗ Đội Trưởng ($100,000):</b> Bạn đứng ở vị trí <b>#1</b> dẫn đầu đội <b>80 người</b>. Tiền mặt $100,000 đặt ngay trước mắt — nhận tiền là cả 80 đồng đội bị loại; từ chối là đặt niềm tin vào tập thể để đi tiếp.</li>
+            <li><b>Vòng 3 — Căn Phòng Tối:</b> Rèm đen khép kín, không ai biết ai sắp bước ra. Chỉ <b>duy nhất 1 người</b> bước ra mới thắng; từ 2 người trở lên cùng lúc sẽ tự loại nhau.</li>
+            <li><b>Vòng 4 — Chiếc Cặp Quyết Định:</b> Đối thủ nhìn thẳng vào bạn và khẳng định chiếc cặp trên tay chứa thẻ <b>"BỊ LOẠI"</b>. Giữ vững bản lĩnh hay đổi sang canh bạc mới để vào Top 5?</li>
+            <li><b>Chung Kết Top 5 — Khối Lập Phương:</b> Đồng hồ đếm ngược từng giây! Chốt nhanh qua <b>Bỏ phiếu xếp hạng</b> để tranh $250,000 hoặc chọn <b>Rút lui ($10,000)</b> trước khi mọi thứ tan thành tro.</li>
           </ul>
         </div>
       </details>
@@ -571,7 +580,7 @@
 
     <div id="screen-bribe" class="hidden">
       <h1>Vòng 2: Đội Trưởng ($100,000)</h1>
-      <p class="desc">Đội trưởng đang đứng đầu đội 80 người. Nhận $100,000 sẽ loại cả đội 80 người của bạn. Chọn 1 nút bên dưới:</p>
+      <p class="desc">Bạn đang đứng đầu đội <b>80 người</b>. Tiền thưởng $100,000 đang nằm gọn trong tầm tay — nhưng nhận tiền sẽ quét sạch cả đội 80 người. Chọn 1 nút bên dưới:</p>
       <div class="log-box" id="log-2"></div>
       <div class="team-roster-panel" id="team-roster-panel">
         <div class="team-leader-banner" id="team-leader-summary">Đội trưởng: --</div>
@@ -585,7 +594,7 @@
 
     <div id="screen-dark" class="hidden">
       <h1>Vòng 3: Căn Phòng Tối</h1>
-      <p class="desc">Chỉ 1 người bước ra mới thắng $250,000. Từ 2 người trở lên sẽ bị loại!</p>
+      <p class="desc">Trong bóng tối không ai thấy ai. Chỉ <b>1 người</b> bước ra mới giành giải — từ 2 người trở lên cùng lúc sẽ bị loại!</p>
       <div class="timer-display" id="timer-dark">00:12</div>
       <div class="log-box" id="log-3"></div>
       <div class="btn-group">
@@ -596,7 +605,7 @@
 
     <div id="screen-briefcase" class="hidden">
       <h1>Vòng 4: Chiếc Cặp Quyết Định</h1>
-      <p class="desc">Đối thủ bảo cặp của bạn ghi "BỊ LOẠI". Giữ cặp hay đổi cặp?</p>
+      <p class="desc">Đối thủ vừa phán: chiếc cặp của bạn ghi <b>"BỊ LOẠI"</b>. Họ đang nói thật hay giăng bẫy tâm lý? Chọn ngay:</p>
       <div class="log-box" id="log-4"></div>
       <div class="btn-group">
         <button class="btn-primary" onclick="bluffAndKeep()">Giữ chắc cặp</button>
@@ -606,7 +615,7 @@
 
     <div id="screen-final" class="hidden">
       <h1>Chung Kết Top 5: Khối Lập Phương</h1>
-      <p class="desc">Hết giờ mà còn hơn 1 người, súng phun lửa sẽ đốt $250,000.</p>
+      <p class="desc">Đồng hồ đang chạy! Chần chừ quá giờ mà chưa ngã ngũ, giải thưởng $250,000 có thể bị đốt cháy ngay trước mắt.</p>
       <div class="timer-display" id="timer-final">00:15</div>
       <div class="log-box" id="log-5"></div>
       <div class="btn-group">
@@ -637,57 +646,57 @@ const STAGE_GUIDES = {
   start: {
     title: "Vòng 1 — Khởi đầu & Nạp danh sách thí sinh",
     html: `
-      <p><b>Mục tiêu:</b> Nạp danh sách từ <code>danhsach.txt</code>, chọn file <code>.txt</code> khác trong repo, hoặc nạp file từ máy tính, sau đó quay số hoặc chọn ô thí sinh để vào Vòng 2.</p>
+      <p><b>Cánh cửa thử thách mở ra:</b> 100 người bước vào cuộc chơi, nhưng chỉ một khoảnh khắc quyết định có thể đổi chiều toàn bộ ván đấu.</p>
       <ul>
-        <li>Định dạng mỗi dòng: <code>Số | Họ tên | Ngày sinh | Giờ sinh | Giới tính</code>.</li>
-        <li>Khi vào Vòng 2, người chơi hiện tại luôn được đưa lên làm <b>Đội trưởng (Vị trí #1)</b> và tự động đủ đội hình <b>80 người</b>.</li>
+        <li>Nạp danh sách từ <code>danhsach.txt</code>, chọn file <code>.txt</code> trong repo, hoặc nạp file <code>.txt</code> từ máy tính.</li>
+        <li>Bấm <b>Quay số</b> hoặc chạm một ô thí sinh để bắt đầu; sang Vòng 2, bạn luôn đứng ở vị trí <b>#1 (Đội trưởng)</b> cùng đội hình đủ <b>80 người</b>.</li>
       </ul>
     `,
-    plainText: "Vòng 1 khởi đầu: nạp danh sách thí sinh, quay số hoặc chọn thí sinh để bắt đầu."
+    plainText: "Vòng 1 khởi đầu: nạp danh sách thí sinh, bấm quay số hoặc chạm ô thí sinh để bước vào thử thách."
   },
   bribe: {
-    title: "Vòng 2 — Đội Trưởng ($100,000) & Đội hình 80 người",
+    title: "Vòng 2 — Cám Dỗ Đội Trưởng ($100,000) & Đội 80 Người",
     html: `
-      <p><b>Vai trò:</b> Bạn là <b>Đội trưởng</b> đứng đầu danh sách <b>80 người</b> trong đội.</p>
+      <p><b>Thử thách lòng trung thành:</b> $100,000 tiền mặt đặt trước mặt bạn, phía sau là <b>80 đồng đội</b> đang đặt trọn niềm tin vào Đội trưởng #1.</p>
       <ul>
-        <li><b>Nhận $100,000:</b> Bạn lấy tiền cá nhân nhưng toàn bộ <b>80 người</b> trong đội bị loại.</li>
-        <li><b>Từ chối, bảo vệ nhóm:</b> Giữ nguyên quân số 80 người và tiến sang Vòng 3.</li>
+        <li><b>Nhận $100,000:</b> Bạn bỏ túi tiền mặt cá nhân nhưng toàn bộ <b>80 người</b> trong đội bị loại ngay lập tức.</li>
+        <li><b>Từ chối, bảo vệ nhóm:</b> Quay lưng với tiền mặt, giữ nguyên 80 người và tiến vào Vòng 3.</li>
       </ul>
     `,
-    plainText: "Vòng 2 Đội trưởng: nhận 100 ngàn đô sẽ loại cả đội 80 người; từ chối để bảo vệ đội và đi tiếp."
+    plainText: "Vòng 2 Đội trưởng: nhận 100 ngàn đô sẽ loại cả đội 80 người; từ chối để giữ đội và bước sang Vòng 3."
   },
   dark: {
     title: "Vòng 3 — Căn Phòng Tối",
     html: `
-      <p><b>Luật chơi:</b> Chỉ đúng <b>1 người</b> bước ra mới giành giải. Từ 2 người trở lên bước ra cùng lúc sẽ bị loại.</p>
+      <p><b>Đấu trí trong bóng tối:</b> Rèm đen kéo kín, tiếng đồng hồ dồn dập. Ai cũng muốn $250,000, nhưng luật chỉ cho phép một người bước ra.</p>
       <ul>
-        <li><b>Bước ra nhận tiền:</b> Mạo hiểm giành chiến thắng đơn độc.</li>
-        <li><b>Ở lại trong rèm:</b> Quan sát và giữ vé đi tiếp sang Vòng 4.</li>
+        <li><b>Bước ra nhận tiền:</b> Chớp thời cơ giành giải thưởng lớn — nếu có người khác cùng ra, cả hai bị loại.</li>
+        <li><b>Ở lại trong rèm:</b> Giữ nhịp bình tĩnh để tiến tiếp vào Vòng 4.</li>
       </ul>
     `,
-    plainText: "Vòng 3 Căn phòng tối: chỉ một người bước ra mới thắng, từ hai người trở lên sẽ bị loại."
+    plainText: "Vòng 3 Căn phòng tối: chỉ một người bước ra mới giành giải, nếu hai người trở lên cùng ra sẽ bị loại."
   },
   briefcase: {
     title: "Vòng 4 — Chiếc Cặp Quyết Định",
     html: `
-      <p><b>Tình huống:</b> Đối thủ cảnh báo chiếc cặp của bạn chứa thẻ <b>BỊ LOẠI</b>.</p>
+      <p><b>Đòn cân não tâm lý:</b> Đối thủ nhìn bạn và tuyên bố chiếc cặp bạn đang giữ có thẻ <b>"BỊ LOẠI"</b>. Đừng vội tin mọi lời nói.</p>
       <ul>
-        <li><b>Giữ chắc cặp:</b> Tin vào lựa chọn ban đầu để tiến vào Chung Kết Top 5.</li>
-        <li><b>Đổi sang cặp khác:</b> Đổi chiếc cặp sang lựa chọn khác để đi tiếp.</li>
+        <li><b>Giữ chắc cặp:</b> Tin vào lựa chọn của mình để bứt phá vào Chung Kết Top 5.</li>
+        <li><b>Đổi sang cặp khác:</b> Đổi hướng sang chiếc cặp khác để tìm đường vào Top 5.</li>
       </ul>
     `,
-    plainText: "Vòng 4 Chiếc cặp quyết định: giữ chắc cặp hoặc đổi sang cặp khác để vào Chung kết Top 5."
+    plainText: "Vòng 4 Chiếc cặp quyết định: giữ chắc cặp hoặc đổi sang cặp khác để tiến vào Chung kết Top 5."
   },
   final: {
     title: "Chung Kết Top 5 — Khối Lập Phương ($250,000)",
     html: `
-      <p><b>Luật chung kết:</b> Đồng hồ đếm ngược 15 giây. Chốt phương án trước khi hết giờ.</p>
+      <p><b>Giây phút sinh tử:</b> Top 5 đứng giữa Khối Lập Phương, áp lực dồn lên từng nhịp đếm ngược trước giải thưởng $250,000.</p>
       <ul>
-        <li><b>Bỏ phiếu xếp hạng:</b> Tranh giải thưởng cao nhất <b>$250,000</b>.</li>
-        <li><b>Rút lui ($10,000):</b> Chốt an toàn với tiền thưởng rút lui $10,000.</li>
+        <li><b>Bỏ phiếu xếp hạng:</b> Chốt thứ hạng để tranh trọn <b>$250,000</b>.</li>
+        <li><b>Rút lui ($10,000):</b> Chốt phương án an toàn nhận $10,000 trước khi hết giờ.</li>
       </ul>
     `,
-    plainText: "Chung kết Top 5: bỏ phiếu xếp hạng để tranh 250 ngàn đô hoặc rút lui an toàn với 10 ngàn đô."
+    plainText: "Chung kết Top 5: bấm bỏ phiếu xếp hạng để tranh 250 ngàn đô hoặc rút lui an toàn với 10 ngàn đô."
   }
 };
 
@@ -1024,8 +1033,8 @@ function enterCube(ageOrNum, groupLabel, groupSize, rosterNumber) {
   clearLog("log-2");
 
   appendLog("log-2", `<b>Đội trưởng (đã vào đầu đội):</b> ${escapeHtml(formatPersonShort(gameState.player))} — Nhóm: <b>${escapeHtml(gameState.player.ageGroupLabel)}</b>.`);
-  appendLog("log-2", `<b>Danh sách đội:</b> Đã xếp đủ <b>${actualTeamSize} người</b> trong đội (Đội trưởng đứng đầu danh sách).`);
-  appendLog("log-2", `<b>Hướng dẫn:</b> Tiền đội trưởng đang là <b>$100,000</b>. Nếu bấm <b>Nhận $100,000</b>, toàn bộ <b>${actualTeamSize} người</b> trong đội sẽ bị loại. Bấm <b>Từ chối, bảo vệ nhóm</b> để giữ đội và đi tiếp.`);
+  appendLog("log-2", `<b>Đội hình sẵn sàng:</b> Đủ <b>${actualTeamSize} người</b> xếp hàng sau Đội trưởng #${escapeHtml(gameState.player.number)}.`);
+  appendLog("log-2", `<b>Cám dỗ $100,000:</b> Tiền mặt đang chờ bạn — nhưng nếu bấm <b>Nhận $100,000</b>, cả <b>${actualTeamSize} người</b> trong đội sẽ bị loại. Bấm <b>Từ chối, bảo vệ nhóm</b> để giữ đội và đi tiếp.`);
 
   renderTeam80Display(teamMembers);
   updateGuideForStage("bribe");
@@ -1039,10 +1048,10 @@ function takeBribe() {
   updateHeader("KẾT THÚC • NHẬN $100,000", `Còn lại: ${gameState.aliveCount} người`);
   showScreen("screen-end");
   document.getElementById("end-title").textContent = "BẠN ĐÃ NHẬN $100,000";
-  document.getElementById("end-desc").textContent = `Đội trưởng ${formatPersonShort(p)} nhận $100,000 và rời cuộc chơi, khiến toàn bộ ${teamTotal} người trong đội bị loại.`;
+  document.getElementById("end-desc").textContent = `Đội trưởng ${formatPersonShort(p)} chọn $100,000 tiền mặt — toàn bộ đội ${teamTotal} người bị loại ngay lập tức.`;
   clearLog("log-end");
-  appendLog("log-end", `<b>Quyết định:</b> Đội trưởng ${escapeHtml(p.name)} chọn tiền mặt $100,000.`);
-  appendLog("log-end", `<b>Hệ quả:</b> Toàn bộ đội ${teamTotal} người ("${escapeHtml(p.ageGroupLabel)}") bị loại. Giải thưởng cá nhân chốt ở mức $100,000.`);
+  appendLog("log-end", `<b>Quyết định:</b> Đội trưởng ${escapeHtml(p.name)} nhận $100,000.`);
+  appendLog("log-end", `<b>Hệ quả:</b> Toàn bộ đội ${teamTotal} người ("${escapeHtml(p.ageGroupLabel)}") bị loại. Tiền thưởng cá nhân chốt ở mức $100,000.`);
 }
 
 function refuseBribe() {
@@ -1052,8 +1061,8 @@ function refuseBribe() {
   updateHeader("VÒNG 3 • CĂN PHÒNG TỐI", `Còn lại: ${gameState.aliveCount} người`);
   showScreen("screen-dark");
   clearLog("log-3");
-  appendLog("log-3", `<b>Đội trưởng ${escapeHtml(p.name)}</b> từ chối $100,000 để giữ vững đội <b>${teamTotal} người</b> ("${escapeHtml(p.ageGroupLabel)}") và bước vào Căn Phòng Tối.`);
-  appendLog("log-3", `<b>Hướng dẫn:</b> Chỉ duy nhất 1 người bước ra khi hết giờ mới giành $250,000. Nếu có từ 2 người trở lên bước ra cùng lúc, tất cả đều bị loại.`);
+  appendLog("log-3", `<b>Đội trưởng ${escapeHtml(p.name)}</b> từ chối $100,000 để giữ trọn đội <b>${teamTotal} người</b> ("${escapeHtml(p.ageGroupLabel)}") và bước vào Căn Phòng Tối.`);
+  appendLog("log-3", `<b>Tình thế:</b> Rèm đen khép kín. Chỉ <b>1 người</b> bước ra mới thắng $250,000; từ 2 người trở lên cùng lúc sẽ bị loại.`);
   startDarkCountdown();
   updateGuideForStage("dark");
 }
@@ -1068,7 +1077,7 @@ function startDarkCountdown() {
     if (gameState.darkSeconds <= 0) {
       clearInterval(gameState.darkTimer);
       el.textContent = "00:00";
-      appendLog("log-3", `Hết giờ đếm ngược! Hãy chọn bước ra hoặc ở lại trong rèm.`);
+      appendLog("log-3", `Hết giờ đếm ngược! Chốt nhanh: bước ra nhận tiền hay ở lại trong rèm?`);
     } else {
       el.textContent = `00:${String(gameState.darkSeconds).padStart(2, "0")}`;
     }
@@ -1085,16 +1094,16 @@ function stepOutDark() {
     updateHeader("BỊ LOẠI • CĂN PHÒNG TỐI", `Còn lại: ${gameState.aliveCount} người`);
     showScreen("screen-end");
     document.getElementById("end-title").textContent = "BỊ LOẠI Ở CĂN PHÒNG TỐI";
-    document.getElementById("end-desc").textContent = `${formatPersonShort(p)} bước ra nhưng có thí sinh khác cũng bước ra cùng lúc — vi phạm luật duy nhất 1 người.`;
+    document.getElementById("end-desc").textContent = `${formatPersonShort(p)} bước ra nhưng có người khác cũng xuất hiện cùng lúc — cả hai bị loại khỏi cuộc chơi.`;
     clearLog("log-end");
-    appendLog("log-end", `Có 2 người cùng bước khỏi rèm đen. Giải thưởng $250,000 không được trao cho lượt này.`);
+    appendLog("log-end", `Có 2 người cùng bước ra khỏi rèm đen. Giải thưởng $250,000 tuột khỏi tay lượt này.`);
   } else {
-    appendLog("log-3", `<b>${escapeHtml(p.name)}</b> bước ra một mình thành công! Tiến vào Vòng 4: Chiếc Cặp Quyết Định.`);
+    appendLog("log-3", `<b>${escapeHtml(p.name)}</b> bước ra một mình đầy bản lĩnh! Tiến vào Vòng 4: Chiếc Cặp Quyết Định.`);
     gameState.stage = "briefcase";
     updateHeader("VÒNG 4 • CHIẾC CẶP", `Còn lại: ${gameState.aliveCount} người`);
     showScreen("screen-briefcase");
     clearLog("log-4");
-    appendLog("log-4", `Thí sinh <b>${escapeHtml(formatPersonShort(p))}</b> cầm chiếc cặp số #${p.number}. Đối thủ tuyên bố cặp của bạn chứa thẻ "BỊ LOẠI".`);
+    appendLog("log-4", `Thí sinh <b>${escapeHtml(formatPersonShort(p))}</b> đang giữ cặp số #${p.number}. Đối thủ quả quyết bên trong cặp là thẻ "BỊ LOẠI".`);
     updateGuideForStage("briefcase");
   }
 }
@@ -1102,7 +1111,7 @@ function stepOutDark() {
 function stayInDark() {
   clearInterval(gameState.darkTimer);
   const p = gameState.player;
-  appendLog("log-3", `<b>${escapeHtml(p.name)}</b> chọn ở lại trong rèm quan sát và vẫn giữ vé đi tiếp vào Vòng 4.`);
+  appendLog("log-3", `<b>${escapeHtml(p.name)}</b> giữ sự điềm tĩnh ở lại trong rèm và tiếp tục bước vào Vòng 4.`);
   gameState.stage = "briefcase";
   updateHeader("VÒNG 4 • CHIẾC CẶP", `Còn lại: ${gameState.aliveCount} người`);
   showScreen("screen-briefcase");
@@ -1115,7 +1124,7 @@ function bluffAndKeep() {
   const p = gameState.player;
   const safe = Math.random() < 0.6;
   if (safe) {
-    appendLog("log-4", `Đối thủ đang đánh lừa! Cặp của <b>${escapeHtml(p.name)}</b> thực sự an toàn — bạn tiến vào Chung Kết Top 5.`);
+    appendLog("log-4", `Lời cảnh báo chỉ là đòn tâm lý! Cặp của <b>${escapeHtml(p.name)}</b> an toàn — bạn tiến thẳng vào Chung Kết Top 5.`);
     goToFinalStage();
   } else {
     gameState.aliveCount = Math.max(1, gameState.aliveCount - 1);
@@ -1123,15 +1132,15 @@ function bluffAndKeep() {
     updateHeader("BỊ LOẠI • CHIẾC CẶP", `Còn lại: ${gameState.aliveCount} người`);
     showScreen("screen-end");
     document.getElementById("end-title").textContent = "BỊ LOẠI VÌ GIỮ CẶP";
-    document.getElementById("end-desc").textContent = `Cặp của ${formatPersonShort(p)} chứa thẻ "BỊ LOẠI" đúng như lời cảnh báo của đối thủ.`;
+    document.getElementById("end-desc").textContent = `Chiếc cặp của ${formatPersonShort(p)} thực sự chứa thẻ "BỊ LOẠI" — cuộc chơi dừng lại tại đây.`;
     clearLog("log-end");
-    appendLog("log-end", `${escapeHtml(p.name)} giữ nguyên cặp và mở ra thẻ BỊ LOẠI.`);
+    appendLog("log-end", `${escapeHtml(p.name)} giữ nguyên cặp và lật trúng thẻ BỊ LOẠI.`);
   }
 }
 
 function swapBriefcase() {
   const p = gameState.player;
-  appendLog("log-4", `<b>${escapeHtml(p.name)}</b> đổi sang chiếc cặp mới và vượt qua Vòng 4 thành công — tiến vào Chung Kết Top 5!`);
+  appendLog("log-4", `<b>${escapeHtml(p.name)}</b> dứt khoát đổi sang chiếc cặp khác và vượt qua Vòng 4 — tiến vào Chung Kết Top 5!`);
   goToFinalStage();
 }
 
@@ -1141,7 +1150,7 @@ function goToFinalStage() {
   showScreen("screen-final");
   clearLog("log-5");
   appendLog("log-5", `Top 5 bước vào Khối Lập Phương tranh giải $250,000 cho <b>${escapeHtml(formatPersonShort(gameState.player))}</b>.`);
-  appendLog("log-5", `Cảnh báo: Đồng hồ đếm ngược 15 giây. Nếu không chốt người thắng trước khi hết giờ, giải thưởng sẽ bị thiêu rụi.`);
+  appendLog("log-5", `Đồng hồ 15 giây bắt đầu! Chốt ngay qua <b>Bỏ phiếu xếp hạng</b> hoặc <b>Rút lui ($10,000)</b> trước khi hết giờ.`);
   startFinalCountdown();
   updateGuideForStage("final");
 }
@@ -1156,7 +1165,7 @@ function startFinalCountdown() {
     if (gameState.finalSeconds <= 0) {
       clearInterval(gameState.finalTimer);
       el.textContent = "00:00";
-      appendLog("log-5", `Hết 15 giây! Hãy bấm "Bỏ phiếu xếp hạng" hoặc "Rút lui ($10,000)" ngay.`);
+      appendLog("log-5", `Hết 15 giây! Bấm ngay "Bỏ phiếu xếp hạng" hoặc "Rút lui ($10,000)" để chốt kết cục.`);
     } else {
       el.textContent = `00:${String(gameState.finalSeconds).padStart(2, "0")}`;
     }
@@ -1170,9 +1179,9 @@ function runRankedVote() {
   updateHeader("CHIẾN THẮNG • $250,000", "Còn lại: 1 người");
   showScreen("screen-end");
   document.getElementById("end-title").textContent = "QUÁN QUÂN GIÀNH $250,000";
-  document.getElementById("end-desc").textContent = `Chúc mừng ${formatPersonShort(p)} đã vượt qua các vòng thử thách và giành trọn $250,000!`;
+  document.getElementById("end-desc").textContent = `Khoảnh khắc vỡ òa! ${formatPersonShort(p)} vượt qua mọi vòng thử thách và giành trọn $250,000!`;
   clearLog("log-end");
-  appendLog("log-end", `Kết quả bỏ phiếu xếp hạng: <b>${escapeHtml(p.name)}</b> giành vị trí số 1.`);
+  appendLog("log-end", `Kết quả bỏ phiếu xếp hạng: <b>${escapeHtml(p.name)}</b> vươn lên vị trí số 1.`);
   appendLog("log-end", `Hồ sơ thí sinh: Số #${p.number} • Sinh ngày ${escapeHtml(p.birthDate)} • Giờ sinh ${escapeHtml(p.birthTime)} • Giới tính ${escapeHtml(p.gender)}.`);
 }
 
@@ -1183,7 +1192,7 @@ function stepOutFinal() {
   updateHeader("RÚT LUI AN TOÀN • $10,000", "Còn lại: 4 người");
   showScreen("screen-end");
   document.getElementById("end-title").textContent = "BẠN ĐÃ RÚT LUI VỚI $10,000";
-  document.getElementById("end-desc").textContent = `${formatPersonShort(p)} chọn phương án an toàn và nhận $10,000 trước khi Khối Lập Phương khép lại.`;
+  document.getElementById("end-desc").textContent = `${formatPersonShort(p)} chọn bước ra an toàn và bỏ túi $10,000 ngay trước khi Khối Lập Phương khép lại.`;
   clearLog("log-end");
   appendLog("log-end", `<b>${escapeHtml(p.name)}</b> chốt $10,000 tiền rút lui an toàn.`);
 }
