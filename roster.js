@@ -1,6 +1,54 @@
+const TEAM_TARGET_SIZE = 80;
+
+function getCombinedRosterPool() {
+  const merged = {};
+  if (typeof window !== 'undefined' && window.CUSTOM_ROSTER && typeof window.CUSTOM_ROSTER === 'object') {
+    Object.values(window.CUSTOM_ROSTER).forEach((item, idx) => {
+      if (!item) return;
+      const num = Number(item.number) || idx + 1;
+      merged[num] = { ...item, number: num };
+    });
+  }
+  if (typeof ROSTER !== 'undefined' && ROSTER && typeof ROSTER === 'object') {
+    Object.keys(ROSTER).forEach((key) => {
+      const item = ROSTER[key];
+      if (!item) return;
+      const num = Number(item.number) || Number(key) || 1;
+      merged[num] = { ...merged[num], ...item, number: num };
+    });
+  }
+  return merged;
+}
+
+function getPersonRecord(num) {
+  const n = Number(num) || 1;
+  if (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[n]) {
+    return { ...ROSTER[n], number: n };
+  }
+  if (typeof activeProfile !== 'undefined' && activeProfile && Number(activeProfile.number) === n) {
+    return { ...activeProfile, number: n };
+  }
+  if (typeof window !== 'undefined' && window.CUSTOM_ROSTER && window.CUSTOM_ROSTER[n]) {
+    return { ...window.CUSTOM_ROSTER[n], number: n };
+  }
+  return {
+    number: n,
+    name: `Thí sinh #${n}`,
+    birthDate: '',
+    birthTime: '',
+    gender: '',
+    deathDate: '',
+    deathTime: ''
+  };
+}
+
 function formatProfileLabel(num) {
   const n = Number(num);
-  const p = ROSTER[n] || (activeProfile && activeProfile.number === n ? activeProfile : null);
+  const p =
+    (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[n]) ||
+    (typeof activeProfile !== 'undefined' && activeProfile && Number(activeProfile.number) === n ? activeProfile : null) ||
+    (typeof window !== 'undefined' && window.CUSTOM_ROSTER && window.CUSTOM_ROSTER[n]) ||
+    null;
   if (!p) return `Thí sinh #${n}`;
   const info = [p.birthDate, p.birthTime, p.gender, p.deathDate, p.deathTime]
     .filter(Boolean)
@@ -9,10 +57,120 @@ function formatProfileLabel(num) {
   return info ? `${nameText} (#${n} • ${info})` : `${nameText} (#${n})`;
 }
 
+function formatTeamMemberLine(member, indexLabel = '') {
+  const rolePrefix = member.role === 'Đội trưởng' ? '<b>[ĐỘI TRƯỞNG]</b> ' : indexLabel ? `${indexLabel} ` : '';
+  const extra = [member.birthDate, member.birthTime, member.gender].filter(Boolean).join(' • ');
+  return `${rolePrefix}#${member.number} — ${member.name || `Thí sinh #${member.number}`}${extra ? ` (${extra})` : ''}`;
+}
+
+function buildTeam80WithLeader(leaderNum, totalSize = TEAM_TARGET_SIZE) {
+  const members = [];
+  const capNum = Number(leaderNum) || 1;
+  const leaderRec = getPersonRecord(capNum);
+
+  // 1. Luôn đưa người chơi hiện tại (Đội trưởng) vào vị trí đầu tiên của đội
+  members.push({
+    number: capNum,
+    name: leaderRec.name || `Thí sinh #${capNum}`,
+    birthDate: leaderRec.birthDate || '',
+    birthTime: leaderRec.birthTime || '',
+    gender: leaderRec.gender || '',
+    role: 'Đội trưởng'
+  });
+
+  // 2. Ưu tiên lấy các thí sinh khác từ ROSTER / window.CUSTOM_ROSTER (danhsach.txt)
+  const pool = getCombinedRosterPool();
+  const sortedEntries = Object.values(pool).sort((a, b) => Number(a.number) - Number(b.number));
+  for (const person of sortedEntries) {
+    if (members.length >= totalSize) break;
+    const pNum = Number(person.number);
+    if (!pNum || pNum === capNum) continue;
+    if (members.some((m) => Number(m.number) === pNum)) continue;
+    members.push({
+      number: pNum,
+      name: person.name || `Thí sinh #${pNum}`,
+      birthDate: person.birthDate || '',
+      birthTime: person.birthTime || '',
+      gender: person.gender || '',
+      role: 'Thành viên'
+    });
+  }
+
+  // 3. Tự động bù thêm thành viên cho đủ đúng 80 người nếu thiếu
+  let candidateNum = 1;
+  while (members.length < totalSize) {
+    const exists = members.some((m) => Number(m.number) === candidateNum);
+    if (!exists) {
+      const fromPool = pool[candidateNum];
+      members.push({
+        number: candidateNum,
+        name: (fromPool && fromPool.name) || `Thành viên đội #${candidateNum}`,
+        birthDate: (fromPool && fromPool.birthDate) || '',
+        birthTime: (fromPool && fromPool.birthTime) || '',
+        gender: (fromPool && fromPool.gender) || '',
+        role: 'Thành viên'
+      });
+    }
+    candidateNum += 1;
+  }
+
+  return members;
+}
+
+function ensureTeam80Box() {
+  let box = document.getElementById('team-80-roster-box');
+  if (box) return box;
+
+  const bribeScreen = document.getElementById('screen-bribe');
+  const parent = bribeScreen || document.body;
+
+  box = document.createElement('div');
+  box.id = 'team-80-roster-box';
+  box.style.cssText =
+    'margin-top:12px;padding:12px;border:1px solid #2e3342;border-radius:10px;background:#191b22;color:#f3f4f6;font-size:0.94rem;';
+  parent.appendChild(box);
+  return box;
+}
+
+function renderTeam80Display(members, logId = 'log-2') {
+  const list = Array.isArray(members) && members.length ? members : buildTeam80WithLeader(state.playerNumber, state.teamSize);
+  const captain = list[0];
+  const rowsHtml = list
+    .map(
+      (m, idx) =>
+        `<div style="padding:4px 0;border-bottom:1px dashed #242938;"><b>${idx + 1}/${list.length}.</b> ${formatTeamMemberLine(m)}</div>`
+    )
+    .join('');
+
+  const summaryEl = document.getElementById('team-leader-summary');
+  const listEl = document.getElementById('team-80-list');
+
+  if (summaryEl && listEl) {
+    summaryEl.innerHTML = `<b>ĐỘI TRƯỞNG (Vị trí #1):</b> ${captain ? formatTeamMemberLine(captain) : formatProfileLabel(state.playerNumber)} — <b>Quân số đội: ${list.length} người</b>`;
+    listEl.innerHTML = rowsHtml;
+  } else {
+    const box = ensureTeam80Box();
+    box.innerHTML = `
+      <div style="padding:8px 10px;margin-bottom:8px;border:1px solid #f59e0b;border-radius:8px;background:#242836;">
+        <b>ĐỘI TRƯỞNG (Vị trí #1):</b> ${captain ? formatTeamMemberLine(captain) : formatProfileLabel(state.playerNumber)} — <b>Quân số đội: ${list.length} người</b>
+      </div>
+      <div style="max-height:220px;overflow-y:auto;padding:8px 10px;border:1px solid #232836;border-radius:8px;background:#0d0f14;">
+        ${rowsHtml}
+      </div>
+    `;
+  }
+
+  addLog(
+    logId,
+    `<b>Đội trưởng (đã đưa vào đầu đội):</b> ${captain ? formatTeamMemberLine(captain) : formatProfileLabel(state.playerNumber)} — <b>Tổng số người trong đội: ${list.length} người</b>.`,
+    'log-system'
+  );
+}
+
 function refreshRosterDisplay() {
   [1, 2, 3, 4, 5].forEach((slotNum) => {
     const el = document.getElementById(`age-slot-${slotNum}`);
-    if (el && ROSTER[slotNum]) {
+    if (el && typeof ROSTER !== 'undefined' && ROSTER && ROSTER[slotNum]) {
       const p = ROSTER[slotNum];
       const parts = [p.birthDate, p.birthTime, p.gender].filter(Boolean);
       el.textContent = parts.length
@@ -21,17 +179,23 @@ function refreshRosterDisplay() {
     }
   });
 
-  const currentNum = activeProfile ? activeProfile.number : state.playerNumber;
-  if (currentNum && ROSTER[currentNum]) {
+  const currentNum =
+    typeof activeProfile !== 'undefined' && activeProfile && activeProfile.number
+      ? activeProfile.number
+      : state.playerNumber;
+  if (currentNum && typeof ROSTER !== 'undefined' && ROSTER && ROSTER[currentNum] && typeof renderProfileByNumber === 'function') {
     renderProfileByNumber(currentNum);
   }
 }
 
-const _origParseRosterText = parseRosterText;
-parseRosterText = function (text) {
-  _origParseRosterText(text);
-  refreshRosterDisplay();
-};
+if (typeof parseRosterText === 'function') {
+  const _origParseRosterText = parseRosterText;
+  parseRosterText = function (text) {
+    const res = _origParseRosterText(text);
+    refreshRosterDisplay();
+    return res;
+  };
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('txt-file-input');
@@ -42,8 +206,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const reader = new FileReader();
       reader.onload = (ev) => {
         const content = String(ev.target.result || '');
-        parseRosterText(content);
-        const total = Object.keys(ROSTER).length;
+        if (typeof parseRosterText === 'function') {
+          parseRosterText(content);
+        }
+        const total = typeof ROSTER !== 'undefined' && ROSTER ? Object.keys(ROSTER).length : 0;
         const statusEl = document.getElementById('roster-status');
         if (statusEl) {
           statusEl.textContent = `Đã nạp ${total} hồ sơ từ "${file.name}".`;
@@ -61,7 +227,9 @@ const state = {
   group: '',
   trust: 3,
   alive: 100,
-  timer: null
+  timer: null,
+  teamMembers: [],
+  teamSize: TEAM_TARGET_SIZE
 };
 
 function getGroupByAge(age) {
@@ -72,7 +240,7 @@ function getGroupByAge(age) {
 }
 
 function addLog(id, text, cls = '') {
-  const box = document.getElementById(id);
+  const box = document.getElementById(id) || document.getElementById('team-80-roster-box');
   if (!box) return;
   const div = document.createElement('div');
   div.className = 'log-item ' + cls;
@@ -108,14 +276,16 @@ function spinLuckyNumber() {
 
   const picked = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
   state.playerNumber = picked;
-  renderProfileByNumber(picked);
+  if (typeof renderProfileByNumber === 'function') {
+    renderProfileByNumber(picked);
+  }
 
   const numEl = document.getElementById('lucky-num');
   if (numEl) numEl.innerText = String(picked).padStart(2, '0');
 
   const msgEl = document.getElementById('lucky-msg');
   if (msgEl) {
-    const p = ROSTER[picked];
+    const p = typeof ROSTER !== 'undefined' && ROSTER ? ROSTER[picked] : null;
     msgEl.innerText = p && p.name
       ? `Đã chọn số ${picked}: ${p.name}. Bấm "Vào vòng chơi" để bắt đầu.`
       : `Đã chọn số ${picked}. Bấm "Vào vòng chơi" để bắt đầu.`;
@@ -123,38 +293,64 @@ function spinLuckyNumber() {
 }
 
 function startGameWithSelected() {
-  const num = activeProfile ? activeProfile.number : state.playerNumber;
+  const num =
+    typeof activeProfile !== 'undefined' && activeProfile && activeProfile.number
+      ? activeProfile.number
+      : state.playerNumber;
   const ageVal = state.age || num || 47;
-  enterCube(ageVal, getGroupByAge(ageVal), 3, num);
+  enterCube(ageVal, getGroupByAge(ageVal), 3, num, TEAM_TARGET_SIZE);
 }
 
-function enterCube(age, group, trust, rosterNum) {
+function enterCube(age, group, trust, rosterNum, teamSize = TEAM_TARGET_SIZE) {
   clearInterval(state.timer);
   state.age = age;
+  state.teamSize = teamSize;
   const num = Number(rosterNum) || state.playerNumber || Number(age) || 47;
   state.playerNumber = num;
-  renderProfileByNumber(num);
+  if (typeof renderProfileByNumber === 'function') {
+    renderProfileByNumber(num);
+  }
+
+  state.teamMembers = buildTeam80WithLeader(num, state.teamSize);
+  const actualCount = state.teamMembers.length;
 
   state.group = group || getGroupByAge(age);
   state.trust = trust || (age >= 40 && age < 50 ? 4 : 3);
   if (typeof setNarrativeStage === 'function') setNarrativeStage('bribe');
 
   const who = formatProfileLabel(num);
-  showOnly('screen-bribe', `${who} • VÒNG 2/5`, 55);
+  showOnly('screen-bribe', `${who} • VÒNG 2/5`, actualCount);
 
   const log2 = document.getElementById('log-2');
   if (log2) log2.innerHTML = '';
-  addLog('log-2', `<b>Hướng dẫn:</b> Bạn đang điều khiển <b>${who}</b> (${state.group}). Chọn 1 nút bên dưới.`, 'log-system');
-  addLog('log-2', `Tiền đội trưởng đang là <b>$100,000</b>. Nhận tiền sẽ loại cả nhóm của bạn.`);
+  addLog(
+    'log-2',
+    `<b>Hướng dẫn:</b> Bạn là <b>Đội trưởng — ${who}</b> (${state.group}). Đội có đủ <b>${actualCount} người</b>. Chọn 1 nút bên dưới.`,
+    'log-system'
+  );
+  addLog(
+    'log-2',
+    `Tiền đội trưởng đang là <b>$100,000</b>. Nhận tiền sẽ loại cả đội <b>${actualCount} người</b> của bạn.`
+  );
+  renderTeam80Display(state.teamMembers, 'log-2');
 }
 
 function takeBribe() {
-  finishGame(false, `${formatProfileLabel(state.playerNumber)} nhận $100,000, khiến toàn bộ ${state.group} bị loại!`);
+  const teamTotal = (state.teamMembers && state.teamMembers.length) || state.teamSize || TEAM_TARGET_SIZE;
+  finishGame(
+    false,
+    `Đội trưởng ${formatProfileLabel(state.playerNumber)} nhận $100,000, khiến toàn bộ đội ${teamTotal} người (${state.group}) bị loại!`
+  );
 }
 
 function refuseBribe() {
+  const teamTotal = (state.teamMembers && state.teamMembers.length) || state.teamSize || TEAM_TARGET_SIZE;
   state.trust += 1;
-  addLog('log-2', `${formatProfileLabel(state.playerNumber)} từ chối $100,000 để giữ nhóm. Sang Vòng 3...`, 'log-success');
+  addLog(
+    'log-2',
+    `Đội trưởng ${formatProfileLabel(state.playerNumber)} từ chối $100,000 để giữ đủ ${teamTotal} người trong đội. Sang Vòng 3...`,
+    'log-success'
+  );
   setTimeout(startDarkRoom, 900);
 }
 
@@ -281,7 +477,7 @@ const NARRATIVES = {
   bribe: {
     title: 'Đội trưởng & Cám dỗ (05:39)',
     sec: 339,
-    before: 'Mức tiền đội trưởng đang là $100,000. Ai nhận sẽ được tiền nhưng cả nhóm tuổi sẽ bị loại.',
+    before: 'Mức tiền đội trưởng đang là $100,000. Đội trưởng đứng đầu đội 80 người; nếu nhận tiền thì cả đội 80 người sẽ bị loại.',
     after: 'Trong video, thí sinh 30 tuổi nhận $100,000 vì con trai khiến cả nhóm bị loại.'
   },
   dark: {
@@ -312,11 +508,12 @@ function setNarrativeStage(key, customAfter) {
   const titleEl = document.getElementById('guide-title');
   const contentEl = document.getElementById('guide-content');
   const ytEl = document.getElementById('yt-jump-link');
+  const teamCount = (state.teamMembers && state.teamMembers.length) || state.teamSize || TEAM_TARGET_SIZE;
 
   if (titleEl) titleEl.innerText = item.title;
   const after = customAfter ? `${item.after}\n\nKết quả vừa rồi: ${customAfter}` : item.after;
   if (contentEl) {
-    contentEl.innerText = `Hồ sơ hiện tại: ${formatProfileLabel(state.playerNumber)}\n\nTRƯỚC VÒNG:\n${item.before}\n\nSAU VÒNG / DIỄN GIẢI:\n${after}`;
+    contentEl.innerText = `Đội trưởng hiện tại: ${formatProfileLabel(state.playerNumber)} • Quân số đội: ${teamCount} người\n\nTRƯỚC VÒNG:\n${item.before}\n\nSAU VÒNG / DIỄN GIẢI:\n${after}`;
   }
   if (ytEl) ytEl.href = `https://www.youtube.com/watch?v=l-nMKJ5J3Uc&t=${item.sec}s`;
 }
