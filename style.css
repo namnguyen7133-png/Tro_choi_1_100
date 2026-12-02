@@ -41,6 +41,12 @@ p.desc { font-size: 0.9rem; line-height: 1.55; color: #b5b5b5; margin-bottom: 14
   border: 1px solid #444; background: #090909; color: #fff;
   text-align: center; font-size: 1rem; font-weight: 700;
 }
+.profile-box {
+  background: #101010; border: 1px solid #333; border-radius: 8px;
+  padding: 10px 12px; margin-top: 10px; text-align: left;
+  font-size: 0.85rem; line-height: 1.5; color: #e5e5e5;
+}
+.profile-name { font-weight: 800; color: #f1c40f; font-size: 0.98rem; margin-bottom: 4px; }
 .age-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .age-card {
   background: #161616; border: 1px solid #2e2e2e; border-radius: 10px;
