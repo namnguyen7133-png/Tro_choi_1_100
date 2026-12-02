@@ -16,7 +16,7 @@ const state = {
 
 function parseRosterText(rawText) {
   const map = {};
-  const lines = rawText
+  const lines = String(rawText || "")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"));
@@ -68,25 +68,27 @@ function formatTeamMemberText(member, indexLabel = "") {
 }
 
 function buildTeam80WithLeader(leaderProfile, totalSize = TEAM_TARGET_SIZE) {
+  const targetCount = Math.max(1, Number(totalSize) || TEAM_TARGET_SIZE);
   const members = [];
   const leaderNum = Number(leaderProfile?.number || state.playerNumber || state.age || 1);
+  const rosterLeader = getRosterPerson(leaderNum);
 
   // 1. Luôn đưa Đội trưởng (người chơi hiện tại) vào vị trí đầu tiên của đội
   members.push({
     number: leaderNum,
-    name: leaderProfile?.name || `Thí sinh #${leaderNum}`,
-    birthDate: leaderProfile?.birthDate || "",
-    birthTime: leaderProfile?.birthTime || "",
-    gender: leaderProfile?.gender || "",
+    name: leaderProfile?.name || rosterLeader?.name || `Thí sinh #${leaderNum}`,
+    birthDate: leaderProfile?.birthDate || rosterLeader?.birthDate || "",
+    birthTime: leaderProfile?.birthTime || rosterLeader?.birthTime || "",
+    gender: leaderProfile?.gender || rosterLeader?.gender || "",
     role: "Đội trưởng"
   });
 
   // 2. Lấy thêm thành viên từ danhsach.txt / window.CUSTOM_ROSTER (không trùng Đội trưởng)
   const rosterItems = Object.values(window.CUSTOM_ROSTER || {});
   for (const item of rosterItems) {
-    if (members.length >= totalSize) break;
+    if (members.length >= targetCount) break;
     const itemNum = Number(item.number);
-    if (itemNum === leaderNum) continue;
+    if (!itemNum || itemNum === leaderNum) continue;
     if (members.some((m) => Number(m.number) === itemNum)) continue;
     members.push({
       number: itemNum,
@@ -100,7 +102,7 @@ function buildTeam80WithLeader(leaderProfile, totalSize = TEAM_TARGET_SIZE) {
 
   // 3. Nếu chưa đủ 80 người, tự động bù thêm thành viên cho đủ đúng 80 người
   let nextNum = 1;
-  while (members.length < totalSize) {
+  while (members.length < targetCount) {
     const exists = members.some((m) => Number(m.number) === nextNum);
     if (!exists) {
       const fromRoster = getRosterPerson(nextNum);
@@ -116,7 +118,7 @@ function buildTeam80WithLeader(leaderProfile, totalSize = TEAM_TARGET_SIZE) {
     nextNum += 1;
   }
 
-  return members;
+  return members.slice(0, targetCount);
 }
 
 function ensureTeam80Panel() {
@@ -192,6 +194,9 @@ function setRosterStatus(text) {
   const el = document.getElementById("roster-status");
   if (el) el.innerHTML = text;
   refreshRosterUI();
+  if (typeof setNarrativeStage === "function") {
+    setNarrativeStage(currentStageKey);
+  }
 }
 
 async function loadDefaultRosterTxt() {
