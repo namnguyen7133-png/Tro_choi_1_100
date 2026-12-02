@@ -13,12 +13,10 @@
     <span class="status-info" id="alive-info">Còn lại: 100 người</span>
     <span class="prize">$250,000</span>
   </div>
-
   <div class="tab-bar">
     <button class="tab-btn active" id="tab-play" onclick="switchTab('play')">🎮 Chơi game</button>
     <button class="tab-btn" id="tab-guide" onclick="switchTab('guide')">📖 Diễn giải</button>
   </div>
-
   <div id="view-guide" class="hidden guide-box">
     <h2 id="guide-title">Lời dẫn trước & sau vòng</h2>
     <div id="guide-content" class="guide-text"></div>
@@ -28,15 +26,15 @@
       <button class="btn-secondary" onclick="switchTab('play')">Về vòng chơi</button>
     </div>
   </div>
-
   <div id="view-play">
     <div id="screen-start">
       <h1>100 Người Trong Ô Vuông: $250,000</h1>
-      <p class="desc"><b>Cách chơi:</b> Bấm <b>Quay số</b> để lấy số thí sinh (1–100) và tự vào vòng chơi, hoặc chạm vào một ô tuổi bên dưới.</p>
+      <p class="desc"><b>Cách chơi:</b> Bấm <b>Quay số</b> để lấy số (1–100), nạp hồ sơ từ <code>danhsach.txt</code> (nếu có) và tự vào vòng chơi, hoặc chọn ô tuổi.</p>
       <div class="wheel-panel">
         <div>QUAY SỐ THÍ SINH NGẪU NHIÊN</div>
         <div class="wheel-number" id="lucky-num">--</div>
         <div id="lucky-msg">Bấm "Quay số" để chọn số và bắt đầu.</div>
+        <div id="profile-card" class="profile-box hidden"></div>
         <div class="wheel-controls">
           <span>Từ:</span><input type="number" id="min-num" value="1" min="1" max="100">
           <span>Đến:</span><input type="number" id="max-num" value="100" min="1" max="100">
@@ -51,7 +49,6 @@
         <div class="age-card" onclick="enterCube(96,'Nhóm lớn tuổi',4)"><div class="age-num">Tuổi 96</div><div class="age-role">Bản lĩnh</div></div>
       </div>
     </div>
-
     <div id="screen-bribe" class="hidden">
       <h1>Vòng 2: Đội Trưởng ($100,000)</h1>
       <p class="desc">Nhận $100,000 sẽ loại cả nhóm tuổi của bạn. Chọn 1 nút bên dưới:</p>
@@ -61,7 +58,6 @@
         <button class="btn-secondary" onclick="refuseBribe()">Từ chối, bảo vệ nhóm</button>
       </div>
     </div>
-
     <div id="screen-dark" class="hidden">
       <h1>Vòng 3: Căn Phòng Tối</h1>
       <p class="desc">Chỉ 1 người bước ra mới thắng $250,000. Từ 2 người trở lên sẽ bị loại!</p>
@@ -72,7 +68,6 @@
         <button class="btn-secondary" onclick="stayInDark()">Ở lại trong rèm</button>
       </div>
     </div>
-
     <div id="screen-briefcase" class="hidden">
       <h1>Vòng 4: Chiếc Cặp Quyết Định</h1>
       <p class="desc">Đối thủ bảo cặp của bạn ghi "BỊ LOẠI". Giữ cặp hay đổi cặp?</p>
@@ -82,7 +77,6 @@
         <button class="btn-secondary" onclick="swapBriefcase()">Đổi sang cặp khác</button>
       </div>
     </div>
-
     <div id="screen-final" class="hidden">
       <h1>Chung Kết Top 5: Khối Lập Phương</h1>
       <p class="desc">Hết giờ mà còn hơn 1 người, súng phun lửa sẽ đốt $250,000.</p>
@@ -93,7 +87,6 @@
         <button class="btn-secondary" onclick="stepOutFinal()">Rút lui ($10,000)</button>
       </div>
     </div>
-
     <div id="screen-end" class="hidden">
       <h1 id="end-title">KẾT QUẢ</h1>
       <p class="desc" id="end-desc"></p>
@@ -101,7 +94,7 @@
     </div>
   </div>
 </div>
-
+<script src="roster.js"></script>
 <script src="wheel.js"></script>
 <script src="narrative.js"></script>
 <script src="game.js"></script>
