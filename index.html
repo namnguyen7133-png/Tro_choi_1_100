@@ -570,6 +570,64 @@ window.CUSTOM_ROSTER = window.CUSTOM_ROSTER || {};
 
 const TEAM_TARGET_SIZE = 80;
 
+const STAGE_GUIDES = {
+  start: {
+    title: "Vòng 1 — Khởi đầu & Nạp danh sách thí sinh",
+    html: `
+      <p><b>Mục tiêu:</b> Nạp danh sách từ <code>danhsach.txt</code> (hoặc chọn file <code>.txt</code>), quay số hoặc chọn ô thí sinh để vào Vòng 2.</p>
+      <ul>
+        <li>Định dạng mỗi dòng: <code>Số | Họ tên | Ngày sinh | Giờ sinh | Giới tính</code>.</li>
+        <li>Khi vào Vòng 2, người chơi hiện tại luôn được đưa lên làm <b>Đội trưởng (Vị trí #1)</b> và tự động đủ đội hình <b>80 người</b>.</li>
+      </ul>
+    `,
+    plainText: "Vòng 1 khởi đầu: nạp danh sách thí sinh, quay số hoặc chọn thí sinh để bắt đầu."
+  },
+  bribe: {
+    title: "Vòng 2 — Đội Trưởng ($100,000) & Đội hình 80 người",
+    html: `
+      <p><b>Vai trò:</b> Bạn là <b>Đội trưởng</b> đứng đầu danh sách <b>80 người</b> trong đội.</p>
+      <ul>
+        <li><b>Nhận $100,000:</b> Bạn lấy tiền cá nhân nhưng toàn bộ <b>80 người</b> trong đội bị loại.</li>
+        <li><b>Từ chối, bảo vệ nhóm:</b> Giữ nguyên quân số 80 người và tiến sang Vòng 3.</li>
+      </ul>
+    `,
+    plainText: "Vòng 2 Đội trưởng: nhận 100 ngàn đô sẽ loại cả đội 80 người; từ chối để bảo vệ đội và đi tiếp."
+  },
+  dark: {
+    title: "Vòng 3 — Căn Phòng Tối",
+    html: `
+      <p><b>Luật chơi:</b> Chỉ đúng <b>1 người</b> bước ra mới giành giải. Từ 2 người trở lên bước ra cùng lúc sẽ bị loại.</p>
+      <ul>
+        <li><b>Bước ra nhận tiền:</b> Mạo hiểm giành chiến thắng đơn độc.</li>
+        <li><b>Ở lại trong rèm:</b> Quan sát và giữ vé đi tiếp sang Vòng 4.</li>
+      </ul>
+    `,
+    plainText: "Vòng 3 Căn phòng tối: chỉ một người bước ra mới thắng, từ hai người trở lên sẽ bị loại."
+  },
+  briefcase: {
+    title: "Vòng 4 — Chiếc Cặp Quyết Định",
+    html: `
+      <p><b>Tình huống:</b> Đối thủ cảnh báo chiếc cặp của bạn chứa thẻ <b>BỊ LOẠI</b>.</p>
+      <ul>
+        <li><b>Giữ chắc cặp:</b> Tin vào lựa chọn ban đầu để tiến vào Chung Kết Top 5.</li>
+        <li><b>Đổi sang cặp khác:</b> Đổi chiếc cặp sang lựa chọn khác để đi tiếp.</li>
+      </ul>
+    `,
+    plainText: "Vòng 4 Chiếc cặp quyết định: giữ chắc cặp hoặc đổi sang cặp khác để vào Chung kết Top 5."
+  },
+  final: {
+    title: "Chung Kết Top 5 — Khối Lập Phương ($250,000)",
+    html: `
+      <p><b>Luật chung kết:</b> Đồng hồ đếm ngược 15 giây. Chốt phương án trước khi hết giờ.</p>
+      <ul>
+        <li><b>Bỏ phiếu xếp hạng:</b> Tranh giải thưởng cao nhất <b>$250,000</b>.</li>
+        <li><b>Rút lui ($10,000):</b> Chốt an toàn với tiền thưởng rút lui $10,000.</li>
+      </ul>
+    `,
+    plainText: "Chung kết Top 5: bỏ phiếu xếp hạng để tranh 250 ngàn đô hoặc rút lui an toàn với 10 ngàn đô."
+  }
+};
+
 const gameState = {
   stage: "start",
   aliveCount: 100,
@@ -590,9 +648,18 @@ const gameState = {
   finalSeconds: 15
 };
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function parseRosterText(rawText) {
   const map = {};
-  const lines = rawText
+  const lines = String(rawText || "")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"));
@@ -806,6 +873,7 @@ function enterCube(ageOrNum, groupLabel, groupSize, rosterNumber) {
   gameState.aliveCount = actualTeamSize;
   gameState.stage = "bribe";
 
+  switchTab("play");
   updateHeader("VÒNG 2 • ĐỘI TRƯỞNG", `Còn lại: ${gameState.aliveCount} người`);
   showScreen("screen-bribe");
   clearLog("log-2");
@@ -984,8 +1052,10 @@ function showScreen(id) {
 }
 
 function updateHeader(badgeText, aliveText) {
-  document.getElementById("stage-badge").textContent = badgeText;
-  document.getElementById("alive-info").textContent = aliveText;
+  const badgeEl = document.getElementById("stage-badge");
+  const aliveEl = document.getElementById("alive-info");
+  if (badgeEl) badgeEl.textContent = badgeText;
+  if (aliveEl) aliveEl.textContent = aliveText;
 }
 
 function clearLog(id) {
@@ -993,93 +1063,65 @@ function clearLog(id) {
   if (el) el.innerHTML = "";
 }
 
-function appendLog(id, html) {
+function appendLog(id, htmlText) {
   const el = document.getElementById(id);
   if (!el) return;
-  const div = document.createElement("div");
-  div.className = "log-line";
-  div.innerHTML = html;
-  el.appendChild(div);
+  const line = document.createElement("div");
+  line.className = "log-line";
+  line.innerHTML = htmlText;
+  el.appendChild(line);
   el.scrollTop = el.scrollHeight;
 }
 
-function switchTab(tab) {
-  const isPlay = tab === "play";
-  document.getElementById("view-play").classList.toggle("hidden", !isPlay);
-  document.getElementById("view-guide").classList.toggle("hidden", isPlay);
-  document.getElementById("tab-play").classList.toggle("active", isPlay);
-  document.getElementById("tab-guide").classList.toggle("active", !isPlay);
-  if (!isPlay) {
+function updateGuideForStage(stageKey) {
+  const guide = STAGE_GUIDES[stageKey] || STAGE_GUIDES.start;
+  const titleEl = document.getElementById("guide-title");
+  const contentEl = document.getElementById("guide-content");
+  if (titleEl) titleEl.textContent = guide.title;
+  if (contentEl) contentEl.innerHTML = guide.html;
+}
+
+function switchTab(tabName) {
+  const playView = document.getElementById("view-play");
+  const guideView = document.getElementById("view-guide");
+  const tabPlay = document.getElementById("tab-play");
+  const tabGuide = document.getElementById("tab-guide");
+  const isGuide = tabName === "guide";
+
+  if (playView) playView.classList.toggle("hidden", isGuide);
+  if (guideView) guideView.classList.toggle("hidden", !isGuide);
+  if (tabPlay) tabPlay.classList.toggle("active", !isGuide);
+  if (tabGuide) tabGuide.classList.toggle("active", isGuide);
+
+  if (isGuide) {
     updateGuideForStage(gameState.stage);
   }
 }
 
-function updateGuideForStage(stageKey) {
-  const p = gameState.player;
-  const teamCount = (gameState.teamMembers && gameState.teamMembers.length) || TEAM_TARGET_SIZE;
-  const titleEl = document.getElementById("guide-title");
-  const contentEl = document.getElementById("guide-content");
-  const guides = {
-    start: {
-      title: "Hướng dẫn khởi đầu & nạp danh sách",
-      html: `<p>1. Trang tự tìm file <code>danhsach.txt</code> trong cùng thư mục. Nếu chưa có hoặc muốn đổi danh sách khác, bấm <b>Nạp file .txt</b>.</p>
-             <p>2. Bấm <b>Quay số</b> để lấy số thí sinh và xem đầy đủ Họ tên, Ngày sinh, Giờ sinh, Giới tính, sau đó bấm <b>Vào vòng chơi</b> hoặc chọn trực tiếp một ô tuổi.</p>`
-    },
-    bribe: {
-      title: "Lời dẫn Vòng 2: Đội Trưởng ($100,000)",
-      html: `<p>Đội trưởng đứng đầu đội: <b>${escapeHtml(formatPersonShort(p))}</b> — Quân số đội: <b>${teamCount} người</b>.</p>
-             <p>Bạn có $100,000 ngay trước mắt. Nhận tiền đồng nghĩa loại toàn bộ ${teamCount} người trong đội; từ chối đồng nghĩa bảo vệ đội và bước vào Căn Phòng Tối.</p>`
-    },
-    dark: {
-      title: "Lời dẫn Vòng 3: Căn Phòng Tối",
-      html: `<p>Chỉ có <b>duy nhất 1 người</b> bước ra mới giành được cơ hội thắng $250,000. Nếu có từ 2 người trở lên cùng bước ra, tất cả cùng bị loại.</p>`
-    },
-    briefcase: {
-      title: "Lời dẫn Vòng 4: Chiếc Cặp Quyết Định",
-      html: `<p>Áp lực tâm lý lên cao trào khi đối thủ tuyên bố chiếc cặp của bạn chứa thẻ bị loại. Hãy cân nhắc giữa giữ nguyên cặp hoặc đổi sang chiếc cặp khác.</p>`
-    },
-    final: {
-      title: "Lời dẫn Chung Kết Top 5: Khối Lập Phương",
-      html: `<p>Chỉ còn 5 người cuối cùng. Bạn có thể bỏ phiếu xếp hạng để tranh $250,000 hoặc chọn rút lui an toàn với $10,000.</p>`
-    }
-  };
-  const selected = guides[stageKey] || guides.start;
-  titleEl.textContent = selected.title;
-  contentEl.innerHTML = selected.html;
-}
-
 function speakGuide() {
-  if (!("speechSynthesis" in window)) return;
-  const text = document.getElementById("guide-content").innerText.trim();
-  if (!text) return;
+  const guide = STAGE_GUIDES[gameState.stage] || STAGE_GUIDES.start;
+  const textToRead = guide.plainText || (document.getElementById("guide-content")?.innerText || "");
+  if (!textToRead || typeof window.speechSynthesis === "undefined") return;
   window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
+  const utter = new SpeechSynthesisUtterance(textToRead);
   utter.lang = "vi-VN";
   window.speechSynthesis.speak(utter);
 }
 
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 document.addEventListener("DOMContentLoaded", () => {
-  const input = document.getElementById("txt-file-input");
-  if (input) {
-    input.addEventListener("change", async (e) => {
+  updateGuideForStage("start");
+  const fileInput = document.getElementById("txt-file-input");
+  if (fileInput) {
+    fileInput.addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const text = await file.text();
       window.CUSTOM_ROSTER = parseRosterText(text);
       const count = Object.keys(window.CUSTOM_ROSTER).length;
-      setRosterStatus(`Đã nạp <b>${count}</b> hồ sơ từ tệp "<code>${escapeHtml(file.name)}</code>".`);
+      setRosterStatus(`Đã nạp <b>${count}</b> hồ sơ từ file <code>${escapeHtml(file.name)}</code>.`);
       refreshAgeCardsWithRoster();
     });
   }
-  updateGuideForStage("start");
   loadDefaultRosterTxt();
 });
 </script>
