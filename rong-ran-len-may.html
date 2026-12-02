@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rồng Rắn Lên Mây: Thử Thách Đội Trưởng 80 Người</title>
+<style>
+  :root {
+    --bg-outer: #08090c;
+    --bg-panel: #141720;
+    --bg-card: #1d2230;
+    --border: #2f364b;
+    --text: #f3f4f6;
+    --muted: #a3acc2;
+    --gold: #f59e0b;
+    --red: #ef4444;
+    --green: #10b981;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px;
+    background: var(--bg-outer);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.55;
+    display: flex;
+    justify-content: center;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 780px;
+    background: #10131a;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .badge {
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .gold { color: var(--gold); font-weight: 800; }
+  .muted { color: var(--muted); font-weight: 600; }
+  .hidden { display: none !important; }
+  h1 { margin: 6px 0 8px; font-size: 1.4rem; }
+  h2 { margin: 12px 0 8px; font-size: 1.15rem; color: var(--gold); }
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .num-big {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: var(--gold);
+    text-align: center;
+    margin: 6px 0;
+  }
+  .controls, .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px;
+  }
+  input[type="number"] {
+    width: 74px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0b0d12;
+    color: #fff;
+    text-align: center;
+    font-size: 1rem;
+  }
+  button, label.btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-gold { background: var(--gold); color: #111; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-dark { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+  .log-box {
+    background: #0b0d12;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 120px;
+    max-height: 220px;
+    overflow-y: auto;
+    font-size: 0.94rem;
+  }
+  .log-line { padding: 5px 0; border-bottom: 1px solid #1b2030; }
+  .log-line:last-child { border-bottom: none; }
+  .leader-box {
+    background: #232016;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 10px 0 8px;
+    font-size: 0.95rem;
+  }
+  .roster-scroll {
+    max-height: 210px;
+    overflow-y: auto;
+    background: #0b0d12;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+  .member-row { padding: 4px 0; border-bottom: 1px dashed #1e2436; }
+  .member-row:last-child { border-bottom: none; }
+  .status-note {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #0d1017;
+    border: 1px dashed #39425c;
+    color: var(--muted);
+    font-size: 0.92rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="badge" id="stage-badge">ĐẦU RỒNG • KHỞI ĐỘNG</span>
+    <span class="muted" id="alive-info">Đoàn rồng: 80 người</span>
+    <span class="gold">Thưởng: $100,000 / $250,000</span>
+  </div>
+
+  <div id="screen-start">
+    <h1>Rồng Rắn Lên Mây — Đầu Rồng & Đoàn 80 Người</h1>
+    <p class="muted">
+      Lấy cảm hứng từ trò dân gian <b>Rồng rắn lên mây</b>: người chơi đóng vai <b>Đầu Rồng (Đội trưởng)</b> dẫn dắt đoàn <b>80 người</b> vượt qua cổng thử thách.
+    </p>
+
+    <div class="panel">
+      <div class="muted" style="text-align:center;">CHỌN ĐẦU RỒNG TỪ DANH SÁCH</div>
+      <div class="num-big" id="lucky-num">--</div>
+      <div id="lucky-msg" class="muted" style="text-align:center;">Bấm "Quay số" để chọn Đầu Rồng hoặc nạp file danhsach.txt.</div>
+
+      <div class="controls">
+        <span>Từ:</span>
+        <input type="number" id="min-num" value="1" min="1" max="100">
+        <span>Đến:</span>
+        <input type="number" id="max-num" value="100" min="1" max="100">
+        <button class="btn-gold" onclick="spinLuckyNumber()">Quay số</button>
+        <button class="btn-blue" onclick="enterCube(state.playerNumber, 'Đoàn Rồng Rắn', 80, state.playerNumber, 80)">Vào cổng thử thách</button>
+      </div>
+
+      <div class="btn-row">
+        <label for="txt-file-input" class="btn btn-dark">Nạp file .txt</label>
+        <input type="file" id="txt-file-input" accept=".txt,text/plain" style="display:none;">
+        <button type="button" class="btn btn-dark" onclick="loadDefaultRosterTxt()">Tải lại danhsach.txt</button>
+      </div>
+      <div id="roster-status" class="status-note">Đang kiểm tra danhsach.txt...</div>
+    </div>
+
+    <div class="panel">
+      <h2>Hướng dẫn nhanh</h2>
+      <p style="margin:0;">
+        1. Chọn hoặc quay số Đầu Rồng (ưu tiên dữ liệu từ <code>danhsach.txt</code> / <code>window.CUSTOM_ROSTER</code>).<br>
+        2. Khi vào cổng thử thách, Đầu Rồng luôn đứng ở vị trí <b>#1</b> cùng danh sách đủ <b>80 người</b>.<br>
+        3. Chọn nhận phần thưởng riêng hoặc dẫn cả đoàn 80 người đi tiếp.
+      </p>
+    </div>
+  </div>
+
+  <div id="screen-bribe" class="hidden">
+    <h1>Cổng Thử Thách: Đầu Rồng & Đoàn 80 Người</h1>
+    <p class="muted">Đầu Rồng đang dẫn đầu đoàn 80 người. Nhận $100,000 sẽ tan rã cả đoàn 80 người.</p>
+
+    <div class="log-box" id="log-2"></div>
+
+    <div class="leader-box" id="team-leader-summary">Đội trưởng: --</div>
+    <div class="roster-scroll" id="team-80-list">Đang tạo danh sách 80 người...</div>
+
+    <div class="btn-row">
+      <button class="btn-gold" onclick="takeBribe()">Nhận $100,000 (Tan đoàn 80 người)</button>
+      <button class="btn-dark" onclick="refuseBribe()">Giữ trọn đoàn 80 người & Đi tiếp</button>
+      <button class="btn-dark" onclick="location.reload()">Quay lại</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.CUSTOM_ROSTER = window.CUSTOM_ROSTER || {};
+const TEAM_TARGET_SIZE = 80;
+
+const state = {
+  age: 1,
+  playerNumber: 1,
+  profile: null,
+  group: "Đoàn Rồng Rắn",
+  alive: TEAM_TARGET_SIZE,
+  teamMembers: [],
+  teamSize: TEAM_TARGET_SIZE
+};
+
+function parseRosterText(rawText) {
+  const map = {};
+  String(rawText || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"))
+    .forEach((line, idx) => {
+      const parts = line.split("|").map((s) => s.trim());
+      const num = /^\d+$/.test(parts[0]) ? Number(parts[0]) : idx + 1;
+      map[num] = {
+        number: num,
+        name: parts[1] || `Thí sinh #${num}`,
+        birthDate: parts[2] || "",
+        birthTime: parts[3] || "",
+        gender: parts[4] || ""
+      };
+    });
+  return map;
+}
+
+function getRosterPerson(num) {
+  const n = Number(num) || 1;
+  return window.CUSTOM_ROSTER[n] || null;
+}
+
+function formatPerson(p) {
+  if (!p) return "Thí sinh #1";
+  const extra = [p.birthDate, p.birthTime, p.gender].filter(Boolean).join(" • ");
+  return `#${p.number} — ${p.name || `Thí sinh #${p.number}`}${extra ? ` (${extra})` : ""}`;
+}
+
+function buildTeam80WithLeader(leaderProfile, totalSize = TEAM_TARGET_SIZE) {
+  const target = Math.max(1, Number(totalSize) || TEAM_TARGET_SIZE);
+  const leaderNum = Number(leaderProfile?.number || state.playerNumber || 1);
+  const fromRoster = getRosterPerson(leaderNum);
+  const members = [];
+
+  members.push({
+    number: leaderNum,
+    name: leaderProfile?.name || fromRoster?.name || `Thí sinh #${leaderNum}`,
+    birthDate: leaderProfile?.birthDate || fromRoster?.birthDate || "",
+    birthTime: leaderProfile?.birthTime || fromRoster?.birthTime || "",
+    gender: leaderProfile?.gender || fromRoster?.gender || "",
+    role: "Đội trưởng"
+  });
+
+  for (const person of Object.values(window.CUSTOM_ROSTER || {})) {
+    if (members.length >= target) break;
+    const num = Number(person.number);
+    if (!num || num === leaderNum) continue;
+    if (members.some((m) => Number(m.number) === num)) continue;
+    members.push({
+      number: num,
+      name: person.name || `Thí sinh #${num}`,
+      birthDate: person.birthDate || "",
+      birthTime: person.birthTime || "",
+      gender: person.gender || "",
+      role: "Thành viên"
+    });
+  }
+
+  let nextNum = 1;
+  while (members.length < target) {
+    const exists = members.some((m) => Number(m.number) === nextNum);
+    if (!exists) {
+      const extraPerson = getRosterPerson(nextNum);
+      members.push({
+        number: nextNum,
+        name: extraPerson?.name || `Thành viên đoàn #${nextNum}`,
+        birthDate: extraPerson?.birthDate || "",
+        birthTime: extraPerson?.birthTime || "",
+        gender: extraPerson?.gender || "",
+        role: "Thành viên"
+      });
+    }
+    nextNum++;
+  }
+
+  return members.slice(0, target);
+}
+
+function addLog(id, html) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  const row = document.createElement("div");
+  row.className = "log-line";
+  row.innerHTML = html;
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderTeam80UI(members) {
+  const summaryEl = document.getElementById("team-leader-summary");
+  const listEl = document.getElementById("team-80-list");
+  if (!summaryEl || !listEl || !Array.isArray(members) || !members.length) return;
+
+  const leader = members[0];
+  summaryEl.innerHTML = `<b>ĐỘI TRƯỞNG / ĐẦU RỒNG (#1):</b> ${formatPerson(leader)} — <b>Quân số đoàn: ${members.length} người</b>`;
+  listEl.innerHTML = members
+    .map((m, idx) => {
+      const tag = m.role === "Đội trưởng" ? "<b>[ĐỘI TRƯỞNG]</b> " : "";
+      return `<div class="member-row"><b>${idx + 1}/${members.length}.</b> ${tag}${formatPerson(m)}</div>`;
+    })
+    .join("");
+}
+
+function spinLuckyNumber() {
+  let min = parseInt(document.getElementById("min-num").value, 10) || 1;
+  let max = parseInt(document.getElementById("max-num").value, 10) || 100;
+  if (min > max) [min, max] = [max, min];
+  const picked = Math.floor(Math.random() * (max - min + 1)) + min;
+  state.playerNumber = picked;
+  const p = getRosterPerson(picked) || { number: picked, name: `Thí sinh #${picked}` };
+  state.profile = p;
+  document.getElementById("lucky-num").textContent = String(picked).padStart(2, "0");
+  document.getElementById("lucky-msg").textContent = `Đã chọn Đầu Rồng: ${formatPerson(p)}`;
+}
+
+function enterCube(age, group, trust, rosterNum, teamSize = TEAM_TARGET_SIZE) {
+  const num = Number(rosterNum || age || state.playerNumber || 1);
+  const p = getRosterPerson(num) || { number: num, name: `Thí sinh #${num}` };
+  state.age = num;
+  state.playerNumber = num;
+  state.profile = p;
+  state.group = group || "Đoàn Rồng Rắn";
+  state.teamMembers = buildTeam80WithLeader(p, teamSize);
+  state.alive = state.teamMembers.length;
+
+  document.getElementById("screen-start").classList.add("hidden");
+  document.getElementById("screen-bribe").classList.remove("hidden");
+  document.getElementById("stage-badge").textContent = "ĐỘI TRƯỞNG • 80 NGƯỜI";
+  document.getElementById("alive-info").textContent = `Đoàn rồng: ${state.alive} người`;
+
+  const logBox = document.getElementById("log-2");
+  logBox.innerHTML = "";
+  addLog("log-2", `<b>Hướng dẫn:</b> Bạn là <b>Đội trưởng (Đầu Rồng)</b> — ${formatPerson(p)}, dẫn đầu đoàn <b>${state.alive} người</b>.`);
+  addLog("log-2", `Nhận <b>$100,000</b> sẽ khiến toàn bộ <b>${state.alive} người</b> trong đoàn bị loại.`);
+  renderTeam80UI(state.teamMembers);
+}
+
+function takeBribe() {
+  const total = state.teamMembers.length || TEAM_TARGET_SIZE;
+  addLog("log-2", `<b>Kết quả:</b> Đội trưởng ${formatPerson(state.profile)} nhận $100,000 — toàn bộ đoàn <b>${total} người</b> bị loại!`);
+  document.getElementById("alive-info").textContent = "Đoàn rồng: 0 người";
+}
+
+function refuseBribe() {
+  const total = state.teamMembers.length || TEAM_TARGET_SIZE;
+  addLog("log-2", `<b>An toàn:</b> Đội trưởng ${formatPerson(state.profile)} từ chối $100,000 và giữ trọn đoàn <b>${total} người</b> tiến vào cổng tiếp theo!`);
+}
+
+async function loadDefaultRosterTxt() {
+  const statusEl = document.getElementById("roster-status");
+  try {
+    const res = await fetch("./danhsach.txt?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) {
+      statusEl.textContent = "Chưa thấy danhsach.txt — có thể bấm 'Nạp file .txt' hoặc dùng danh sách tự bù 80 người.";
+      return;
+    }
+    const txt = await res.text();
+    window.CUSTOM_ROSTER = parseRosterText(txt);
+    statusEl.textContent = `Đã nạp ${Object.keys(window.CUSTOM_ROSTER).length} hồ sơ từ danhsach.txt.`;
+  } catch (_) {
+    statusEl.textContent = "Không tự đọc được danhsach.txt — hãy bấm 'Nạp file .txt' nếu cần.";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const input = document.getElementById("txt-file-input");
+  if (input) {
+    input.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      window.CUSTOM_ROSTER = parseRosterText(text);
+      document.getElementById("roster-status").textContent =
+        `Đã nạp ${Object.keys(window.CUSTOM_ROSTER).length} hồ sơ từ "${file.name}".`;
+    });
+  }
+  loadDefaultRosterTxt();
+});
+</script>
+</body>
+</html>
