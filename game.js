@@ -66,27 +66,31 @@ function formatTeamMemberLine(member, indexLabel = "") {
 }
 
 function buildTeamMembers(leaderProfile, totalSize = 80) {
+  const targetSize = Math.max(1, Number(totalSize) || 80);
   const members = [];
   const rosterList = Object.values(window.CUSTOM_ROSTER || {});
   const leaderNum = Number(leaderProfile?.number || state.playerNumber || state.age || 1);
+  const leaderRosterData = getRosterPerson(leaderNum);
 
-  // 1. Luôn đưa Đội trưởng vào vị trí đầu tiên của đội
+  // 1. Luôn đưa Đội trưởng (người chơi hiện tại) vào vị trí đầu tiên của đội
   members.push({
     number: leaderNum,
-    name: leaderProfile?.name || `Thí sinh #${leaderNum}`,
-    birthDate: leaderProfile?.birthDate || "",
-    birthTime: leaderProfile?.birthTime || "",
-    gender: leaderProfile?.gender || "",
+    name: leaderProfile?.name || leaderRosterData?.name || `Thí sinh #${leaderNum}`,
+    birthDate: leaderProfile?.birthDate || leaderRosterData?.birthDate || "",
+    birthTime: leaderProfile?.birthTime || leaderRosterData?.birthTime || "",
+    gender: leaderProfile?.gender || leaderRosterData?.gender || "",
     role: "Đội trưởng"
   });
 
   // 2. Lấy thêm thành viên từ danhsach.txt / window.CUSTOM_ROSTER (không trùng đội trưởng)
   for (const person of rosterList) {
-    if (members.length >= totalSize) break;
-    if (Number(person.number) === leaderNum) continue;
+    if (members.length >= targetSize) break;
+    const num = Number(person.number);
+    if (!num || num === leaderNum) continue;
+    if (members.some((m) => Number(m.number) === num)) continue;
     members.push({
-      number: Number(person.number),
-      name: person.name || `Thí sinh #${person.number}`,
+      number: num,
+      name: person.name || `Thí sinh #${num}`,
       birthDate: person.birthDate || "",
       birthTime: person.birthTime || "",
       gender: person.gender || "",
@@ -96,13 +100,13 @@ function buildTeamMembers(leaderProfile, totalSize = 80) {
 
   // 3. Bù thêm thành viên tự động cho đủ đúng 80 người trong đội
   let candidateNum = 1;
-  while (members.length < totalSize) {
+  while (members.length < targetSize) {
     const exists = members.some((m) => Number(m.number) === candidateNum);
     if (!exists) {
       const fromRoster = getRosterPerson(candidateNum);
       members.push({
         number: candidateNum,
-        name: fromRoster?.name || `Thành viên #${candidateNum}`,
+        name: fromRoster?.name || `Thành viên dự bị #${candidateNum}`,
         birthDate: fromRoster?.birthDate || "",
         birthTime: fromRoster?.birthTime || "",
         gender: fromRoster?.gender || "",
@@ -112,7 +116,7 @@ function buildTeamMembers(leaderProfile, totalSize = 80) {
     candidateNum++;
   }
 
-  return members;
+  return members.slice(0, targetSize);
 }
 
 function ensureTeamRosterBox() {
@@ -120,37 +124,47 @@ function ensureTeamRosterBox() {
   if (box) return box;
 
   const bribeScreen = document.getElementById("screen-bribe");
-  const parent = bribeScreen || document.body;
+  const log2 = document.getElementById("log-2");
+  const parent = (log2 && log2.parentElement) || bribeScreen || document.body;
 
   box = document.createElement("div");
   box.id = "team-roster-80-box";
   box.style.cssText =
-    "margin-top:12px;padding:10px 12px;border:1px solid #30363d;border-radius:8px;background:#161b22;color:#e6edf3;font-size:0.9rem;";
-  parent.appendChild(box);
+    "margin-top:12px;padding:12px;border:1px solid #30363d;border-radius:8px;background:#161b22;color:#e6edf3;font-size:0.9rem;";
+  if (log2 && log2.parentElement) {
+    log2.insertAdjacentElement("afterend", box);
+  } else {
+    parent.appendChild(box);
+  }
   return box;
 }
 
 function renderTeamRosterUI(members = state.teamMembers, logId = "log-2") {
   const list = Array.isArray(members) && members.length ? members : buildTeamMembers(state.profile, state.teamSize);
   const leader = list[0];
+  const fromRosterCount = Object.keys(window.CUSTOM_ROSTER || {}).length;
   const rowsHtml = list
     .map(
       (m, idx) =>
-        `<div style="padding:3px 0;border-bottom:1px dashed rgba(255,255,255,0.08);">${formatTeamMemberLine(m, `[${idx + 1}/${list.length}]`)}</div>`
+        `<div style="padding:3px 0;border-bottom:1px dashed rgba(255,255,255,0.08);${
+          idx === 0 ? "color:#ffd43b;font-weight:600;" : ""
+        }">${formatTeamMemberLine(m, `[${idx + 1}/${list.length}]`)}</div>`
     )
     .join("");
 
   const box = ensureTeamRosterBox();
+  box.classList.remove("hidden");
   box.innerHTML = `
-    <div style="margin-bottom:6px;">
-      <b>Danh sách đội (${list.length} người):</b> ${leader ? formatTeamMemberLine(leader) : ""}
+    <div style="margin-bottom:6px;line-height:1.45;">
+      <b>Đội trưởng (Vị trí #1):</b> ${leader ? formatTeamMemberLine(leader) : getPlayerInfoText()}<br/>
+      <b>Quân số đội:</b> ${list.length} người (từ danh sách: ${fromRosterCount} hồ sơ, tự bù để đủ ${list.length} người).
     </div>
-    <div style="max-height:240px;overflow-y:auto;padding-right:4px;">${rowsHtml}</div>
+    <div style="max-height:240px;overflow-y:auto;padding-right:4px;border-top:1px solid rgba(255,255,255,0.12);padding-top:6px;">${rowsHtml}</div>
   `;
 
   addLog(
     logId,
-    `<b>Đội trưởng:</b> ${leader ? formatTeamMemberLine(leader) : getPlayerInfoText()} — <b>Quân số đội: ${list.length} người</b>.`,
+    `<b>Đội trưởng:</b> ${leader ? formatTeamMemberLine(leader) : getPlayerInfoText()} — <b>Danh sách đội đủ ${list.length} người</b> (xem bảng bên dưới).`,
     "log-system"
   );
 }
@@ -246,11 +260,12 @@ function showOnly(screenId, badge, aliveCount) {
 
 function enterCube(age, group, trust, rosterNum, teamSize = 80) {
   clearInterval(state.timer);
-  state.age = age;
-  state.teamSize = teamSize;
-  applyPlayerProfile(rosterNum || age, age);
-  state.group = group || getGroupByAge(age);
-  state.trust = trust || (age >= 40 && age < 50 ? 4 : 3);
+  const parsedAge = Number(age) || state.age || 47;
+  state.age = parsedAge;
+  state.teamSize = Number(teamSize) || 80;
+  applyPlayerProfile(rosterNum || parsedAge, parsedAge);
+  state.group = group || getGroupByAge(parsedAge);
+  state.trust = typeof trust === "number" ? trust : (parsedAge >= 40 && parsedAge < 50 ? 4 : 3);
   state.teamMembers = buildTeamMembers(state.profile, state.teamSize);
 
   if (typeof setNarrativeStage === "function") setNarrativeStage("bribe");
@@ -261,10 +276,13 @@ function enterCube(age, group, trust, rosterNum, teamSize = 80) {
 
   addLog(
     "log-2",
-    `<b>Hướng dẫn:</b> Bạn là <b>Đội trưởng — ${getPlayerInfoText()}</b> (${state.group}). Đội có đủ <b>${state.teamMembers.length} người</b>. Chọn 1 nút bên dưới.`,
+    `<b>Hướng dẫn Vòng 2:</b> Bạn là <b>Đội trưởng — ${getPlayerInfoText()}</b> (${state.group}), đứng đầu đội gồm <b>${state.teamMembers.length} người</b>. Hãy chọn <b>Nhận $100,000</b> (loại cả đội) hoặc <b>Từ chối</b> (giữ đủ đội sang Vòng 3).`,
     "log-system"
   );
-  addLog("log-2", `Tiền đội trưởng đang là <b>$100,000</b>. Nhận tiền sẽ loại cả đội ${state.teamMembers.length} người của bạn.`);
+  addLog(
+    "log-2",
+    `Tiền thưởng hối lộ hiện tại là <b>$100,000</b>. Nếu nhận tiền, cả <b>${state.teamMembers.length} người</b> trong đội sẽ bị loại ngay.`
+  );
   renderTeamRosterUI(state.teamMembers, "log-2");
 }
 
@@ -276,7 +294,7 @@ function takeBribe() {
 function refuseBribe() {
   const count = state.teamMembers.length || state.teamSize;
   state.trust += 1;
-  addLog("log-2", `Đội trưởng ${getPlayerInfoText()} từ chối $100,000 để giữ đủ ${count} người trong đội. Sang Vòng 3...`, "log-success");
+  addLog("log-2", `Đội trưởng ${getPlayerInfoText()} từ chối $100,000 để giữ đủ ${count} người trong đội. Đang sang Vòng 3...`, "log-success");
   setTimeout(startDarkRoom, 900);
 }
 
