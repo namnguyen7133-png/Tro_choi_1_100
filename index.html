@@ -352,6 +352,42 @@
     border-bottom: none;
   }
 
+  .team-roster-panel {
+    margin-top: 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .team-leader-banner {
+    background: #242836;
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+
+  .team-list-scroll {
+    max-height: 220px;
+    overflow-y: auto;
+    background: #0d0f14;
+    border: 1px solid #232836;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+
+  .team-member-row {
+    padding: 4px 0;
+    border-bottom: 1px dashed #1d2230;
+  }
+
+  .team-member-row:last-child {
+    border-bottom: none;
+  }
+
   .detail-guide {
     background: var(--bg-panel);
     border: 1px solid var(--border);
@@ -463,7 +499,7 @@
 
           <h3>2. Luật đi qua 4 vòng thử thách ($250,000)</h3>
           <ul>
-            <li><b>Vòng 2 — Đội Trưởng ($100,000):</b> Bạn có quyền nhận ngay $100,000 nhưng cả nhóm tuổi của bạn sẽ bị loại; hoặc từ chối để bảo vệ nhóm và đi tiếp.</li>
+            <li><b>Vòng 2 — Đội Trưởng ($100,000):</b> Bạn là Đội trưởng đứng đầu đội 80 người. Nhận $100,000 sẽ loại cả đội 80 người của bạn; từ chối để bảo vệ đội và đi tiếp.</li>
             <li><b>Vòng 3 — Căn Phòng Tối:</b> Chỉ đúng <b>1 người</b> bước ra mới giành giải. Nếu từ 2 người trở lên cùng bước ra trong lúc đếm ngược, tất cả bị loại.</li>
             <li><b>Vòng 4 — Chiếc Cặp Quyết Định:</b> Đối thủ tâm lý cảnh báo cặp của bạn chứa thẻ "BỊ LOẠI". Bạn chọn giữ nguyên cặp hoặc đổi sang cặp khác.</li>
             <li><b>Chung Kết Top 5 — Khối Lập Phương:</b> Nếu hết giờ mà còn hơn 1 người chưa chốt, giải thưởng có nguy cơ bị thiêu rụi. Bạn có thể bỏ phiếu xếp hạng hoặc rút lui an toàn với $10,000.</li>
@@ -474,8 +510,12 @@
 
     <div id="screen-bribe" class="hidden">
       <h1>Vòng 2: Đội Trưởng ($100,000)</h1>
-      <p class="desc">Nhận $100,000 sẽ loại cả nhóm tuổi của bạn. Chọn 1 nút bên dưới:</p>
+      <p class="desc">Đội trưởng đang đứng đầu đội 80 người. Nhận $100,000 sẽ loại cả đội 80 người của bạn. Chọn 1 nút bên dưới:</p>
       <div class="log-box" id="log-2"></div>
+      <div class="team-roster-panel" id="team-roster-panel">
+        <div class="team-leader-banner" id="team-leader-summary">Đội trưởng: --</div>
+        <div class="team-list-scroll" id="team-80-list">Đang xây dựng danh sách 80 người trong đội...</div>
+      </div>
       <div class="btn-group">
         <button class="btn-gold" onclick="takeBribe()">Nhận $100,000</button>
         <button class="btn-secondary" onclick="refuseBribe()">Từ chối, bảo vệ nhóm</button>
@@ -528,6 +568,8 @@
 <script>
 window.CUSTOM_ROSTER = window.CUSTOM_ROSTER || {};
 
+const TEAM_TARGET_SIZE = 80;
+
 const gameState = {
   stage: "start",
   aliveCount: 100,
@@ -539,8 +581,9 @@ const gameState = {
     birthTime: "Chưa rõ",
     gender: "Chưa rõ",
     ageGroupLabel: "Tự do",
-    groupSize: 1
+    groupSize: TEAM_TARGET_SIZE
   },
+  teamMembers: [],
   darkTimer: null,
   finalTimer: null,
   darkSeconds: 12,
@@ -594,6 +637,74 @@ function formatPersonShort(p) {
     .filter((x) => x && x !== "Chưa rõ")
     .join(" • ");
   return `#${p.number} ${p.name}` + (meta ? ` (${meta})` : "");
+}
+
+function buildTeam80WithCaptain(captainPerson, totalCount = TEAM_TARGET_SIZE) {
+  const members = [];
+  const captainNum = Number(captainPerson.number) || 1;
+
+  // 1. Luôn đưa Đội trưởng (người chơi hiện tại) vào vị trí số 1 của đội
+  members.push({
+    number: captainNum,
+    name: captainPerson.name || `Thí sinh #${captainNum}`,
+    birthDate: captainPerson.birthDate || "Chưa rõ",
+    birthTime: captainPerson.birthTime || "Chưa rõ",
+    gender: captainPerson.gender || "Chưa rõ",
+    role: "Đội trưởng"
+  });
+
+  // 2. Lấy thêm thành viên từ window.CUSTOM_ROSTER / danhsach.txt (bỏ qua trùng Đội trưởng)
+  const rosterItems = Object.values(window.CUSTOM_ROSTER || {});
+  for (const item of rosterItems) {
+    if (members.length >= totalCount) break;
+    const itemNum = Number(item.number);
+    if (itemNum === captainNum) continue;
+    if (members.some((m) => Number(m.number) === itemNum)) continue;
+    members.push({
+      number: itemNum,
+      name: item.name || `Thí sinh #${itemNum}`,
+      birthDate: item.birthDate || "Chưa rõ",
+      birthTime: item.birthTime || "Chưa rõ",
+      gender: item.gender || "Chưa rõ",
+      role: "Thành viên"
+    });
+  }
+
+  // 3. Nếu chưa đủ 80 người, tự động bù thêm thành viên cho đủ đúng 80 người
+  let nextNum = 1;
+  while (members.length < totalCount) {
+    const exists = members.some((m) => Number(m.number) === nextNum);
+    if (!exists) {
+      const fromRoster = window.CUSTOM_ROSTER && window.CUSTOM_ROSTER[nextNum];
+      members.push({
+        number: nextNum,
+        name: fromRoster ? fromRoster.name : `Thành viên đội #${nextNum}`,
+        birthDate: fromRoster ? fromRoster.birthDate : "Chưa rõ",
+        birthTime: fromRoster ? fromRoster.birthTime : "Chưa rõ",
+        gender: fromRoster ? fromRoster.gender : "Chưa rõ",
+        role: "Thành viên"
+      });
+    }
+    nextNum += 1;
+  }
+
+  return members;
+}
+
+function renderTeam80Display(members) {
+  const leaderEl = document.getElementById("team-leader-summary");
+  const listEl = document.getElementById("team-80-list");
+  if (!leaderEl || !listEl || !Array.isArray(members) || members.length === 0) return;
+
+  const captain = members[0];
+  leaderEl.innerHTML = `<b>ĐỘI TRƯỞNG (Vị trí #1):</b> ${escapeHtml(formatPersonShort(captain))} — <b>Tổng quân số đội: ${members.length} người</b>`;
+
+  listEl.innerHTML = members
+    .map((m, idx) => {
+      const roleBadge = m.role === "Đội trưởng" ? "<b>[ĐỘI TRƯỞNG]</b> " : "";
+      return `<div class="team-member-row"><b>${idx + 1}/${members.length}.</b> ${roleBadge}${escapeHtml(formatPersonShort(m))}</div>`;
+    })
+    .join("");
 }
 
 function renderProfileCard(p) {
@@ -674,11 +785,15 @@ function startGameWithCurrentPlayer() {
     spinLuckyNumber();
   }
   const p = gameState.player;
-  enterCube(p.number, "Quay số ngẫu nhiên", 3, p.number);
+  enterCube(p.number, "Quay số ngẫu nhiên", TEAM_TARGET_SIZE, p.number);
 }
 
 function enterCube(ageOrNum, groupLabel, groupSize, rosterNumber) {
   const person = getPersonByNumber(rosterNumber || ageOrNum);
+  const teamMembers = buildTeam80WithCaptain(person, TEAM_TARGET_SIZE);
+  const actualTeamSize = teamMembers.length;
+
+  gameState.teamMembers = teamMembers;
   gameState.player = {
     number: person.number,
     name: person.name,
@@ -686,36 +801,46 @@ function enterCube(ageOrNum, groupLabel, groupSize, rosterNumber) {
     birthTime: person.birthTime,
     gender: person.gender,
     ageGroupLabel: `${groupLabel} (Mốc ${ageOrNum})`,
-    groupSize: groupSize
+    groupSize: actualTeamSize
   };
-  gameState.aliveCount = Math.max(12, 100 - (groupSize * 6));
+  gameState.aliveCount = actualTeamSize;
+  gameState.stage = "bribe";
+
   updateHeader("VÒNG 2 • ĐỘI TRƯỞNG", `Còn lại: ${gameState.aliveCount} người`);
   showScreen("screen-bribe");
   clearLog("log-2");
-  appendLog("log-2", `Người chơi tham gia: <b>${escapeHtml(formatPersonShort(gameState.player))}</b> — Nhóm: <b>${escapeHtml(gameState.player.ageGroupLabel)}</b> (${groupSize} thành viên).`);
-  appendLog("log-2", `Lời dẫn: Trước mắt bạn là $100,000 tiền mặt. Nếu nhận, toàn bộ ${groupSize} người cùng nhóm với ${escapeHtml(gameState.player.name)} sẽ bị loại ngay lập tức.`);
+
+  appendLog("log-2", `<b>Đội trưởng (đã vào đầu đội):</b> ${escapeHtml(formatPersonShort(gameState.player))} — Nhóm: <b>${escapeHtml(gameState.player.ageGroupLabel)}</b>.`);
+  appendLog("log-2", `<b>Danh sách đội:</b> Đã xếp đủ <b>${actualTeamSize} người</b> trong đội (Đội trưởng đứng đầu danh sách).`);
+  appendLog("log-2", `<b>Hướng dẫn:</b> Tiền đội trưởng đang là <b>$100,000</b>. Nếu bấm <b>Nhận $100,000</b>, toàn bộ <b>${actualTeamSize} người</b> trong đội sẽ bị loại. Bấm <b>Từ chối, bảo vệ nhóm</b> để giữ đội và đi tiếp.`);
+
+  renderTeam80Display(teamMembers);
   updateGuideForStage("bribe");
 }
 
 function takeBribe() {
   const p = gameState.player;
-  gameState.aliveCount = Math.max(1, gameState.aliveCount - p.groupSize);
+  const teamTotal = (gameState.teamMembers && gameState.teamMembers.length) || p.groupSize || TEAM_TARGET_SIZE;
+  gameState.aliveCount = Math.max(1, gameState.aliveCount - teamTotal);
+  gameState.stage = "start";
   updateHeader("KẾT THÚC • NHẬN $100,000", `Còn lại: ${gameState.aliveCount} người`);
   showScreen("screen-end");
   document.getElementById("end-title").textContent = "BẠN ĐÃ NHẬN $100,000";
-  document.getElementById("end-desc").textContent = `${formatPersonShort(p)} nhận $100,000 và rời cuộc chơi, để lại ${p.groupSize - 1} người cùng nhóm bị loại.`;
+  document.getElementById("end-desc").textContent = `Đội trưởng ${formatPersonShort(p)} nhận $100,000 và rời cuộc chơi, khiến toàn bộ ${teamTotal} người trong đội bị loại.`;
   clearLog("log-end");
-  appendLog("log-end", `<b>Quyết định:</b> ${escapeHtml(p.name)} chọn tiền mặt $100,000.`);
-  appendLog("log-end", `<b>Hệ quả:</b> Nhóm "${escapeHtml(p.ageGroupLabel)}" tan rã. Tổng giải thưởng cá nhân chốt ở mức $100,000.`);
+  appendLog("log-end", `<b>Quyết định:</b> Đội trưởng ${escapeHtml(p.name)} chọn tiền mặt $100,000.`);
+  appendLog("log-end", `<b>Hệ quả:</b> Toàn bộ đội ${teamTotal} người ("${escapeHtml(p.ageGroupLabel)}") bị loại. Giải thưởng cá nhân chốt ở mức $100,000.`);
 }
 
 function refuseBribe() {
   const p = gameState.player;
+  const teamTotal = (gameState.teamMembers && gameState.teamMembers.length) || p.groupSize || TEAM_TARGET_SIZE;
+  gameState.stage = "dark";
   updateHeader("VÒNG 3 • CĂN PHÒNG TỐI", `Còn lại: ${gameState.aliveCount} người`);
   showScreen("screen-dark");
   clearLog("log-3");
-  appendLog("log-3", `<b>${escapeHtml(p.name)}</b> từ chối $100,000 để giữ vững nhóm "${escapeHtml(p.ageGroupLabel)}" và bước vào Căn Phòng Tối.`);
-  appendLog("log-3", `Luật phòng tối: Chỉ duy nhất 1 người bước ra khi hết giờ mới giành $250,000. Nếu có từ 2 người trở lên bước ra cùng lúc, tất cả đều bị loại.`);
+  appendLog("log-3", `<b>Đội trưởng ${escapeHtml(p.name)}</b> từ chối $100,000 để giữ vững đội <b>${teamTotal} người</b> ("${escapeHtml(p.ageGroupLabel)}") và bước vào Căn Phòng Tối.`);
+  appendLog("log-3", `<b>Hướng dẫn:</b> Chỉ duy nhất 1 người bước ra khi hết giờ mới giành $250,000. Nếu có từ 2 người trở lên bước ra cùng lúc, tất cả đều bị loại.`);
   startDarkCountdown();
   updateGuideForStage("dark");
 }
@@ -743,6 +868,7 @@ function stepOutDark() {
   const othersStepOut = Math.random() < 0.45;
   if (othersStepOut) {
     gameState.aliveCount = Math.max(1, gameState.aliveCount - 2);
+    gameState.stage = "start";
     updateHeader("BỊ LOẠI • CĂN PHÒNG TỐI", `Còn lại: ${gameState.aliveCount} người`);
     showScreen("screen-end");
     document.getElementById("end-title").textContent = "BỊ LOẠI Ở CĂN PHÒNG TỐI";
@@ -751,6 +877,7 @@ function stepOutDark() {
     appendLog("log-end", `Có 2 người cùng bước khỏi rèm đen. Giải thưởng $250,000 không được trao cho lượt này.`);
   } else {
     appendLog("log-3", `<b>${escapeHtml(p.name)}</b> bước ra một mình thành công! Tiến vào Vòng 4: Chiếc Cặp Quyết Định.`);
+    gameState.stage = "briefcase";
     updateHeader("VÒNG 4 • CHIẾC CẶP", `Còn lại: ${gameState.aliveCount} người`);
     showScreen("screen-briefcase");
     clearLog("log-4");
@@ -763,6 +890,7 @@ function stayInDark() {
   clearInterval(gameState.darkTimer);
   const p = gameState.player;
   appendLog("log-3", `<b>${escapeHtml(p.name)}</b> chọn ở lại trong rèm quan sát và vẫn giữ vé đi tiếp vào Vòng 4.`);
+  gameState.stage = "briefcase";
   updateHeader("VÒNG 4 • CHIẾC CẶP", `Còn lại: ${gameState.aliveCount} người`);
   showScreen("screen-briefcase");
   clearLog("log-4");
@@ -778,6 +906,7 @@ function bluffAndKeep() {
     goToFinalStage();
   } else {
     gameState.aliveCount = Math.max(1, gameState.aliveCount - 1);
+    gameState.stage = "start";
     updateHeader("BỊ LOẠI • CHIẾC CẶP", `Còn lại: ${gameState.aliveCount} người`);
     showScreen("screen-end");
     document.getElementById("end-title").textContent = "BỊ LOẠI VÌ GIỮ CẶP";
@@ -794,6 +923,7 @@ function swapBriefcase() {
 }
 
 function goToFinalStage() {
+  gameState.stage = "final";
   updateHeader("CHUNG KẾT TOP 5 • KHỐI LẬP PHƯƠNG", "Còn lại: 5 người");
   showScreen("screen-final");
   clearLog("log-5");
@@ -823,6 +953,7 @@ function startFinalCountdown() {
 function runRankedVote() {
   clearInterval(gameState.finalTimer);
   const p = gameState.player;
+  gameState.stage = "start";
   updateHeader("CHIẾN THẮNG • $250,000", "Còn lại: 1 người");
   showScreen("screen-end");
   document.getElementById("end-title").textContent = "QUÁN QUÂN GIÀNH $250,000";
@@ -835,6 +966,7 @@ function runRankedVote() {
 function stepOutFinal() {
   clearInterval(gameState.finalTimer);
   const p = gameState.player;
+  gameState.stage = "start";
   updateHeader("RÚT LUI AN TOÀN • $10,000", "Còn lại: 4 người");
   showScreen("screen-end");
   document.getElementById("end-title").textContent = "BẠN ĐÃ RÚT LUI VỚI $10,000";
@@ -884,6 +1016,7 @@ function switchTab(tab) {
 
 function updateGuideForStage(stageKey) {
   const p = gameState.player;
+  const teamCount = (gameState.teamMembers && gameState.teamMembers.length) || TEAM_TARGET_SIZE;
   const titleEl = document.getElementById("guide-title");
   const contentEl = document.getElementById("guide-content");
   const guides = {
@@ -894,8 +1027,8 @@ function updateGuideForStage(stageKey) {
     },
     bribe: {
       title: "Lời dẫn Vòng 2: Đội Trưởng ($100,000)",
-      html: `<p>Thí sinh đang điều khiển: <b>${escapeHtml(formatPersonShort(p))}</b>.</p>
-             <p>Bạn có $100,000 ngay trước mắt. Nhận tiền đồng nghĩa loại toàn bộ nhóm tuổi của mình; từ chối đồng nghĩa đặt niềm tin vào đồng đội và bước vào Căn Phòng Tối.</p>`
+      html: `<p>Đội trưởng đứng đầu đội: <b>${escapeHtml(formatPersonShort(p))}</b> — Quân số đội: <b>${teamCount} người</b>.</p>
+             <p>Bạn có $100,000 ngay trước mắt. Nhận tiền đồng nghĩa loại toàn bộ ${teamCount} người trong đội; từ chối đồng nghĩa bảo vệ đội và bước vào Căn Phòng Tối.</p>`
     },
     dark: {
       title: "Lời dẫn Vòng 3: Căn Phòng Tối",
