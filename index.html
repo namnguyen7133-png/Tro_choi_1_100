@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tìm kiếm & Nghe đọc - Tro_choi_1_100</title>
+  <title>Game & Nghe đọc - Tro_choi_1_100</title>
   <style>
     :root {
       --bg: #0d1117;
@@ -29,7 +29,7 @@
       line-height: 1.65;
     }
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 20px 16px 130px;
     }
@@ -72,6 +72,51 @@
     .btn-primary:hover { background: var(--green-hover); color: #fff; }
     .btn-stop { background: var(--danger); border-color: rgba(240, 246, 252, 0.15); color: #fff; font-weight: 600; }
     .btn-stop:hover { opacity: 0.92; color: #fff; }
+
+    .game-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .game-panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .game-panel-title { font-weight: 700; color: var(--accent); font-size: 1rem; }
+    .game-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .game-frame-wrap {
+      display: none;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #010409;
+    }
+    .game-frame-wrap.active { display: block; }
+    .game-frame-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #1c2128;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    iframe#gameFrame {
+      width: 100%;
+      height: 620px;
+      border: 0;
+      display: block;
+      background: #0d1117;
+    }
+
     .guide-box {
       display: none;
       background: rgba(0, 120, 212, 0.12);
@@ -198,20 +243,37 @@
   <div class="container">
     <header>
       <div>
-        <h1>Tra cứu & Nghe đọc: Tro_choi_1_100</h1>
-        <p>Kho của <strong>namnguyen7133-png</strong> — Đọc riêng .TXT hoặc lọc sạch chữ từ .HTML (đã lọc rác VTT/Video ID).</p>
+        <h1>Tro_choi_1_100 — Khởi chạy Game & Nghe đọc</h1>
+        <p>Kho của <strong>namnguyen7133-png</strong> — Mở đủ các trang/game `.html` và đọc `.TXT` / `.HTML`.</p>
       </div>
       <div class="edge-actions">
-        <button class="btn btn-edge" id="openEdgePcBtn" type="button">💻 Mở Edge (Máy tính)</button>
-        <button class="btn btn-edge" id="openEdgeMobileBtn" type="button">📱 Voice Aloud Edge (Điện thoại)</button>
+        <button class="btn btn-edge" id="openEdgePcBtn" type="button">Mở Edge / Tab mới (Máy tính)</button>
+        <button class="btn btn-edge" id="openEdgeMobileBtn" type="button">Sao chép & Mở Edge (Điện thoại)</button>
       </div>
     </header>
 
     <div class="guide-box" id="guideBox">
-      <strong>Hướng dẫn bật Đọc to (Voice Aloud) trên Edge:</strong><br/>
-      • <strong>Máy tính:</strong> Nhấn <code>Ctrl + Shift + U</code> hoặc bấm biểu tượng chữ <b>A</b> có sóng âm ở thanh địa chỉ.<br/>
-      • <strong>Điện thoại:</strong> Link đã được sao chép & thử mở bằng Microsoft Edge; bấm <b>Menu (☰ / ...)</b> ở thanh dưới → chọn <b>Đọc to (Read aloud)</b>.
+      <strong>Hướng dẫn mở & bật Đọc to trên Edge:</strong><br/>
+      • <strong>Máy tính:</strong> Nhấn <code>Ctrl + Shift + U</code> hoặc bấm biểu tượng <b>Đọc to</b> ở thanh công cụ Edge.<br/>
+      • <strong>Điện thoại:</strong> Địa chỉ trang đã được lưu tạm (nếu trình duyệt hỗ trợ); mở Microsoft Edge, dán địa chỉ và chọn <b>Menu (...)</b> → <b>Đọc to (Read aloud)</b>.
     </div>
+
+    <section class="game-panel">
+      <div class="game-panel-top">
+        <span class="game-panel-title">Danh sách trang / Game HTML trong kho</span>
+        <button class="btn" id="closeGameFrameBtn" type="button">Đóng khung chơi</button>
+      </div>
+      <div class="game-tabs" id="gameTabs">
+        <span style="color: var(--muted); font-size: 0.86rem;">Đang dò các tệp .html...</span>
+      </div>
+      <div class="game-frame-wrap" id="gameFrameWrap">
+        <div class="game-frame-bar">
+          <span id="activeGameLabel">Đang mở:</span>
+          <a class="btn" id="openGameNewTabLink" href="#" target="_blank" rel="noopener noreferrer">Mở toàn trang / Tab mới</a>
+        </div>
+        <iframe id="gameFrame" title="Khung chạy game"></iframe>
+      </div>
+    </section>
 
     <div class="mode-bar">
       <span class="mode-label">Nguồn đọc:</span>
@@ -277,6 +339,13 @@
     const clearBtn = document.getElementById("clearBtn");
     const guideBox = document.getElementById("guideBox");
 
+    const gameTabsEl = document.getElementById("gameTabs");
+    const gameFrameWrap = document.getElementById("gameFrameWrap");
+    const gameFrame = document.getElementById("gameFrame");
+    const activeGameLabel = document.getElementById("activeGameLabel");
+    const openGameNewTabLink = document.getElementById("openGameNewTabLink");
+    const closeGameFrameBtn = document.getElementById("closeGameFrameBtn");
+
     const modeAllBtn = document.getElementById("modeAllBtn");
     const modeTxtBtn = document.getElementById("modeTxtBtn");
     const modeHtmlBtn = document.getElementById("modeHtmlBtn");
@@ -297,21 +366,67 @@
     const quickFileSelect = document.getElementById("quickFileSelect");
     const scrollTopBtn = document.getElementById("scrollTopBtn");
 
-    openEdgePcBtn.onclick = () => {
-      guideBox.classList.add("show");
-      window.location.href = "microsoft-edge:" + window.location.href;
+    function getPagesUrlForPath(filePath) {
+      const encoded = filePath.split("/").map(encodeURIComponent).join("/");
+      return `./${encoded}`;
+    }
+
+    function openPageInFrame(filePath) {
+      const url = getPagesUrlForPath(filePath);
+      activeGameLabel.textContent = `Đang mở: ${filePath}`;
+      openGameNewTabLink.href = url;
+      gameFrame.src = url;
+      gameFrameWrap.classList.add("active");
+    }
+
+    closeGameFrameBtn.onclick = () => {
+      gameFrame.src = "about:blank";
+      gameFrameWrap.classList.remove("active");
     };
 
-    openEdgeMobileBtn.onclick = async () => {
-      const url = window.location.href;
-      try { await navigator.clipboard.writeText(url); } catch (_) {}
-      guideBox.classList.add("show");
-      if (/Android/i.test(navigator.userAgent)) {
-        window.location.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.microsoft.emmx;end";
-      } else {
-        window.location.href = "microsoft-edge:" + url;
+    function renderGameTabs(htmlFiles) {
+      gameTabsEl.innerHTML = "";
+      if (!htmlFiles.length) {
+        gameTabsEl.innerHTML = `<span style="color: var(--muted); font-size: 0.86rem;">Không tìm thấy tệp .html nào khác ngoài index.html.</span>`;
+        return;
       }
-    };
+      htmlFiles.forEach((f, idx) => {
+        const url = getPagesUrlForPath(f.path);
+        const playBtnEl = document.createElement("button");
+        playBtnEl.type = "button";
+        playBtnEl.className = "btn btn-primary";
+        playBtnEl.textContent = `Chơi: ${f.path}`;
+        playBtnEl.onclick = () => openPageInFrame(f.path);
+
+        const directLink = document.createElement("a");
+        directLink.className = "btn";
+        directLink.href = url;
+        directLink.target = "_blank";
+        directLink.rel = "noopener noreferrer";
+        directLink.textContent = `Mở riêng (${f.path.split("/").pop()})`;
+
+        gameTabsEl.appendChild(playBtnEl);
+        gameTabsEl.appendChild(directLink);
+
+        if (idx === 0 && !gameFrameWrap.classList.contains("active")) {
+          openPageInFrame(f.path);
+        }
+      });
+    }
+
+    function triggerEdgeOpen(url) {
+      guideBox.classList.add("show");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.assign(url);
+      }
+    }
+
+    openEdgePcBtn.onclick = () => triggerEdgeOpen(window.location.href);
+    openEdgeMobileBtn.onclick = () => triggerEdgeOpen(window.location.href);
 
     let allDocs = [];
     let sourceMode = "all";
@@ -495,6 +610,13 @@
         if (!res.ok) throw new Error("Không thể tải cây thư mục từ GitHub API.");
         const data = await res.json();
 
+        const htmlPages = (data.tree || []).filter(item => {
+          if (item.type !== "blob" || IGNORE_FILES.has(item.path)) return false;
+          const lower = item.path.toLowerCase();
+          return lower.endsWith(".html") || lower.endsWith(".htm");
+        });
+        renderGameTabs(htmlPages);
+
         const files = (data.tree || []).filter(item => {
           if (item.type !== "blob" || IGNORE_FILES.has(item.path)) return false;
           const lower = item.path.toLowerCase();
@@ -505,7 +627,7 @@
 
         allDocs = await Promise.all(
           files.map(async f => {
-            const encoded = encodeURIComponent(f.path).replace(/%2F/g, "/");
+            const encoded = f.path.split("/").map(encodeURIComponent).join("/");
             const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encoded}`;
             const htmlUrl = `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encoded}`;
             const textRes = await fetch(rawUrl);
