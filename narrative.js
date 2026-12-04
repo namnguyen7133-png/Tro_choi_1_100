@@ -1,6 +1,7 @@
 window.CUSTOM_ROSTER = window.CUSTOM_ROSTER || {};
 
 const TEAM_TARGET_SIZE = 80;
+let currentStageKey = "start";
 
 const state = {
   age: 47,
@@ -12,6 +13,39 @@ const state = {
   timer: null,
   teamMembers: [],
   teamSize: TEAM_TARGET_SIZE
+};
+
+const NARRATIVES = {
+  start: {
+    title: "Mở đầu (00:00)",
+    sec: 0,
+    before: "100 người từ 1 đến 100 tuổi tranh $250,000. Chính người chơi sẽ quyết định ai xứng đáng thắng.",
+    after: "Bấm Quay số hoặc chọn tuổi để nhập vai và đi qua từng vòng loại."
+  },
+  bribe: {
+    title: "Đội trưởng & Cám dỗ (05:39)",
+    sec: 339,
+    before: "Mức tiền đội trưởng đang là $100,000. Đội trưởng đứng đầu đội 80 người; nếu nhận tiền thì cả đội 80 người sẽ bị loại.",
+    after: "Trong video, thí sinh 30 tuổi nhận $100,000 vì con trai khiến cả nhóm bị loại."
+  },
+  dark: {
+    title: "Căn phòng tối (17:05)",
+    sec: 1025,
+    before: "Rèm đen kéo kín. Chỉ 1 người bước ra mới thắng $250,000; từ 2 người trở lên sẽ bị loại.",
+    after: "Trong video, 42 tuổi tuyên bố bước ra nhưng một người nhóm 50 cũng ra vào 2 giây cuối."
+  },
+  briefcase: {
+    title: "Chiếc cặp quyết định (21:46)",
+    sec: 1306,
+    before: "Các chiếc cặp ghi 'An toàn' hoặc 'Bị loại'. Đọc tâm lý đối thủ để giữ hay đổi cặp.",
+    after: "Thật thà hay đánh lừa đều có rủi ro; chọn đúng giúp bạn vào Top 5."
+  },
+  final: {
+    title: "Chung kết Khối lập phương (35:10)",
+    sec: 2110,
+    before: "Top 5 ở khối lập phương lớn. Hết giờ mà còn >1 người sẽ cháy tiền. Dùng Bỏ phiếu xếp hạng để chọn người thắng.",
+    after: "Trong video, nhóm dùng Bỏ phiếu xếp hạng và thí sinh 47 tuổi thắng $250,000."
+  }
 };
 
 function parseRosterText(rawText) {
@@ -73,7 +107,6 @@ function buildTeam80WithLeader(leaderProfile, totalSize = TEAM_TARGET_SIZE) {
   const leaderNum = Number(leaderProfile?.number || state.playerNumber || state.age || 1);
   const rosterLeader = getRosterPerson(leaderNum);
 
-  // 1. Luôn đưa Đội trưởng (người chơi hiện tại) vào vị trí đầu tiên của đội
   members.push({
     number: leaderNum,
     name: leaderProfile?.name || rosterLeader?.name || `Thí sinh #${leaderNum}`,
@@ -83,7 +116,6 @@ function buildTeam80WithLeader(leaderProfile, totalSize = TEAM_TARGET_SIZE) {
     role: "Đội trưởng"
   });
 
-  // 2. Lấy thêm thành viên từ danhsach.txt / window.CUSTOM_ROSTER (không trùng Đội trưởng)
   const rosterItems = Object.values(window.CUSTOM_ROSTER || {});
   for (const item of rosterItems) {
     if (members.length >= targetCount) break;
@@ -100,7 +132,6 @@ function buildTeam80WithLeader(leaderProfile, totalSize = TEAM_TARGET_SIZE) {
     });
   }
 
-  // 3. Nếu chưa đủ 80 người, tự động bù thêm thành viên cho đủ đúng 80 người
   let nextNum = 1;
   while (members.length < targetCount) {
     const exists = members.some((m) => Number(m.number) === nextNum);
@@ -121,12 +152,108 @@ function buildTeam80WithLeader(leaderProfile, totalSize = TEAM_TARGET_SIZE) {
   return members.slice(0, targetCount);
 }
 
+function ensureGameShell() {
+  if (document.getElementById("screen-start") && document.getElementById("screen-bribe")) {
+    return;
+  }
+  const root = document.body;
+  const shell = document.createElement("div");
+  shell.id = "auto-game-shell";
+  shell.style.cssText =
+    "max-width:920px;margin:16px auto;padding:16px;border:1px solid #2e3342;border-radius:12px;background:#12151c;color:#f3f4f6;font-family:sans-serif;";
+  shell.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <div>
+        <span id="stage-badge" style="font-weight:700;color:#58a6ff;">MỞ ĐẦU</span>
+        <span id="alive-info" style="margin-left:10px;color:#9ca3af;">Còn lại: 100 người</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="tab-play" type="button" onclick="switchTab('play')">Chơi game</button>
+        <button id="tab-guide" type="button" onclick="switchTab('guide')">Diễn giải</button>
+        <button type="button" onclick="speakGuide()">Đọc diễn giải</button>
+        <button type="button" onclick="resetGame()">Chơi lại</button>
+      </div>
+    </div>
+
+    <div id="view-play">
+      <div id="roster-status" style="margin-bottom:8px;color:#9ca3af;font-size:0.9rem;">Đang kiểm tra danhsach.txt...</div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.88rem;color:#cbd5e1;">Nạp file .txt danh sách: <input id="txt-file-input" type="file" accept=".txt" /></label>
+      </div>
+      <div id="profile-card" class="hidden" style="padding:8px 10px;margin-bottom:10px;border:1px solid #30363d;border-radius:8px;background:#161b22;"></div>
+
+      <div id="screen-start">
+        <p>Chọn tuổi / số thí sinh hoặc bấm Quay số để vào thử thách:</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button id="age-slot-1" type="button" onclick="selectAge(1)">#1</button>
+          <button id="age-slot-2" type="button" onclick="selectAge(2)">#2</button>
+          <button id="age-slot-3" type="button" onclick="selectAge(3)">#3</button>
+          <button id="age-slot-4" type="button" onclick="selectAge(4)">#4</button>
+          <button id="age-slot-5" type="button" onclick="selectAge(5)">#5</button>
+          <button type="button" onclick="selectAge(47)">Tuổi 47</button>
+          <button type="button" onclick="startSpin()">Quay số ngẫu nhiên</button>
+          <button type="button" onclick="enterCube(state.age)">Vào Vòng 2 ngay</button>
+        </div>
+      </div>
+
+      <div id="screen-bribe" class="hidden">
+        <h3>Vòng 2: Đội trưởng & $100,000</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" onclick="takeBribe()">Nhận $100,000 (Loại cả đội)</button>
+          <button type="button" onclick="refuseBribe()">Từ chối (Giữ đủ đội)</button>
+        </div>
+        <div id="log-2" style="max-height:150px;overflow-y:auto;padding:8px;border:1px solid #262c36;border-radius:8px;background:#0d0f14;"></div>
+      </div>
+
+      <div id="screen-dark" class="hidden">
+        <h3>Vòng 3: Căn phòng tối (<span id="timer-dark">00:12</span>)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" onclick="stepOutDark()">Bước ra nhận tiền ($250,000)</button>
+          <button type="button" onclick="stayInDark()">Ở lại trong rèm</button>
+        </div>
+        <div id="log-3" style="max-height:150px;overflow-y:auto;padding:8px;border:1px solid #262c36;border-radius:8px;background:#0d0f14;"></div>
+      </div>
+
+      <div id="screen-briefcase" class="hidden">
+        <h3>Vòng 4: Chiếc cặp quyết định</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" onclick="bluffAndKeep()">Giữ chắc cặp</button>
+          <button type="button" onclick="swapBriefcase()">Đổi sang cặp khác</button>
+        </div>
+        <div id="log-4" style="max-height:150px;overflow-y:auto;padding:8px;border:1px solid #262c36;border-radius:8px;background:#0d0f14;"></div>
+      </div>
+
+      <div id="screen-final" class="hidden">
+        <h3>Vòng 5: Chung kết (<span id="timer-final">00:15</span>)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button type="button" onclick="runRankedVote()">Bỏ phiếu xếp hạng</button>
+          <button type="button" onclick="stepOutFinal()">Rút lui ($10,000)</button>
+        </div>
+        <div id="log-5" style="max-height:150px;overflow-y:auto;padding:8px;border:1px solid #262c36;border-radius:8px;background:#0d0f14;"></div>
+      </div>
+
+      <div id="screen-end" class="hidden">
+        <h3 id="end-title">Kết thúc</h3>
+        <p id="end-desc"></p>
+        <button type="button" onclick="resetGame()">Chơi lại từ đầu</button>
+      </div>
+    </div>
+
+    <div id="view-guide" class="hidden">
+      <h3 id="guide-title">Diễn giải</h3>
+      <div id="guide-content" style="white-space:pre-line;padding:10px;border:1px solid #262c36;border-radius:8px;background:#0d0f14;margin-bottom:8px;"></div>
+      <a id="yt-jump-link" href="https://www.youtube.com/watch?v=l-nMKJ5J3Uc" target="_blank" rel="noopener noreferrer">Xem đoạn video tham chiếu</a>
+    </div>
+  `;
+  root.prepend(shell);
+}
+
 function ensureTeam80Panel() {
   let panel = document.getElementById("team-80-auto-panel");
   if (panel) return panel;
 
   const bribeScreen = document.getElementById("screen-bribe");
-  const parent = bribeScreen || document.body;
+  const parent = bribeScreen || document.getElementById("auto-game-shell") || document.body;
 
   panel = document.createElement("div");
   panel.id = "team-80-auto-panel";
@@ -215,25 +342,11 @@ async function loadDefaultRosterTxt() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const input = document.getElementById("txt-file-input");
-  if (input) {
-    input.addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const text = await file.text();
-      window.CUSTOM_ROSTER = parseRosterText(text);
-      const count = Object.keys(window.CUSTOM_ROSTER).length;
-      setRosterStatus(`Đã nạp ${count} hồ sơ từ "${file.name}".`);
-    });
-  }
-  loadDefaultRosterTxt();
-});
-
 function getGroupByAge(age) {
-  if (age <= 17) return "Nhóm dưới 18";
-  if (age < 40) return `Nhóm tuổi ${Math.floor(age / 10) * 10}s`;
-  if (age < 50) return "Liên minh tuổi 40";
+  const n = Number(age) || 47;
+  if (n <= 17) return "Nhóm dưới 18";
+  if (n < 40) return `Nhóm tuổi ${Math.floor(n / 10) * 10}s`;
+  if (n < 50) return "Liên minh tuổi 40";
   return "Nhóm lớn tuổi";
 }
 
@@ -248,6 +361,7 @@ function addLog(id, text, cls = "") {
 }
 
 function showOnly(screenId, badge, aliveCount) {
+  ensureGameShell();
   ["screen-start", "screen-bribe", "screen-dark", "screen-briefcase", "screen-final", "screen-end"]
     .forEach((id) => {
       const el = document.getElementById(id);
@@ -264,16 +378,43 @@ function showOnly(screenId, badge, aliveCount) {
   }
 }
 
+function selectAge(num) {
+  const chosen = Number(num) || 47;
+  state.age = chosen;
+  applyPlayerProfile(chosen, chosen);
+  refreshRosterUI();
+  setNarrativeStage("start");
+}
+
+function startSpin() {
+  const keys = Object.keys(window.CUSTOM_ROSTER || {}).map(Number).filter(Boolean);
+  const picked = keys.length
+    ? keys[Math.floor(Math.random() * keys.length)]
+    : Math.floor(Math.random() * 100) + 1;
+  selectAge(picked);
+  setTimeout(() => enterCube(state.age, null, null, state.playerNumber, TEAM_TARGET_SIZE), 350);
+}
+
+function resetGame() {
+  clearInterval(state.timer);
+  state.timer = null;
+  state.trust = 3;
+  state.teamMembers = [];
+  setNarrativeStage("start");
+  showOnly("screen-start", `${getPlayerInfoText()} • MỞ ĐẦU`, 100);
+}
+
 function enterCube(age, group, trust, rosterNum, teamSize = TEAM_TARGET_SIZE) {
   clearInterval(state.timer);
-  state.age = age;
-  state.teamSize = teamSize;
-  applyPlayerProfile(rosterNum || age, age);
-  state.group = group || getGroupByAge(age);
-  state.trust = trust || (age >= 40 && age < 50 ? 4 : 3);
+  const parsedAge = Number(age) || state.age || 47;
+  state.age = parsedAge;
+  state.teamSize = Number(teamSize) || TEAM_TARGET_SIZE;
+  applyPlayerProfile(rosterNum || parsedAge, parsedAge);
+  state.group = group || getGroupByAge(parsedAge);
+  state.trust = typeof trust === "number" ? trust : (parsedAge >= 40 && parsedAge < 50 ? 4 : 3);
   state.teamMembers = buildTeam80WithLeader(state.profile, state.teamSize);
 
-  if (typeof setNarrativeStage === "function") setNarrativeStage("bribe");
+  setNarrativeStage("bribe");
   showOnly("screen-bribe", `${getPlayerInfoText()} • VÒNG 2/5`, state.teamMembers.length);
 
   const logBox = document.getElementById("log-2");
@@ -305,7 +446,7 @@ function refuseBribe() {
 
 function startDarkRoom() {
   clearInterval(state.timer);
-  if (typeof setNarrativeStage === "function") setNarrativeStage("dark");
+  setNarrativeStage("dark");
   showOnly("screen-dark", `${getPlayerInfoText()} • VÒNG 3/5`, 20);
   const logBox = document.getElementById("log-3");
   if (logBox) logBox.innerHTML = "";
@@ -338,7 +479,7 @@ function stayInDark() {
 
 function startBriefcase() {
   clearInterval(state.timer);
-  if (typeof setNarrativeStage === "function") setNarrativeStage("briefcase");
+  setNarrativeStage("briefcase");
   showOnly("screen-briefcase", `${getPlayerInfoText()} • VÒNG 4/5`, 12);
   const logBox = document.getElementById("log-4");
   if (logBox) logBox.innerHTML = "";
@@ -360,7 +501,7 @@ function swapBriefcase() {
 
 function startFinal() {
   clearInterval(state.timer);
-  if (typeof setNarrativeStage === "function") setNarrativeStage("final");
+  setNarrativeStage("final");
   showOnly("screen-final", `${getPlayerInfoText()} • CHUNG KẾT`, 5);
   const logBox = document.getElementById("log-5");
   if (logBox) logBox.innerHTML = "";
@@ -392,7 +533,7 @@ function stepOutFinal() {
 
 function finishGame(won, msg) {
   clearInterval(state.timer);
-  if (typeof setNarrativeStage === "function") setNarrativeStage(won ? "final" : "dark", msg);
+  setNarrativeStage(won ? "final" : "dark", msg);
   showOnly("screen-end", won ? "CHIẾN THẮNG" : "KẾT THÚC");
   const t = document.getElementById("end-title");
   if (t) {
@@ -402,41 +543,6 @@ function finishGame(won, msg) {
   const desc = document.getElementById("end-desc");
   if (desc) desc.innerText = msg;
 }
-
-const NARRATIVES = {
-  start: {
-    title: "Mở đầu (00:00)",
-    sec: 0,
-    before: "100 người từ 1 đến 100 tuổi tranh $250,000. Chính người chơi sẽ quyết định ai xứng đáng thắng.",
-    after: "Bấm Quay số hoặc chọn tuổi để nhập vai và đi qua từng vòng loại."
-  },
-  bribe: {
-    title: "Đội trưởng & Cám dỗ (05:39)",
-    sec: 339,
-    before: "Mức tiền đội trưởng đang là $100,000. Đội trưởng đứng đầu đội 80 người; nếu nhận tiền thì cả đội 80 người sẽ bị loại.",
-    after: "Trong video, thí sinh 30 tuổi nhận $100,000 vì con trai khiến cả nhóm bị loại."
-  },
-  dark: {
-    title: "Căn phòng tối (17:05)",
-    sec: 1025,
-    before: "Rèm đen kéo kín. Chỉ 1 người bước ra mới thắng $250,000; từ 2 người trở lên sẽ bị loại.",
-    after: "Trong video, 42 tuổi tuyên bố bước ra nhưng một người nhóm 50 cũng ra vào 2 giây cuối."
-  },
-  briefcase: {
-    title: "Chiếc cặp quyết định (21:46)",
-    sec: 1306,
-    before: "Các chiếc cặp ghi 'An toàn' hoặc 'Bị loại'. Đọc tâm lý đối thủ để giữ hay đổi cặp.",
-    after: "Thật thà hay đánh lừa đều có rủi ro; chọn đúng giúp bạn vào Top 5."
-  },
-  final: {
-    title: "Chung kết Khối lập phương (35:10)",
-    sec: 2110,
-    before: "Top 5 ở khối lập phương lớn. Hết giờ mà còn >1 người sẽ cháy tiền. Dùng Bỏ phiếu xếp hạng để chọn người thắng.",
-    after: "Trong video, nhóm dùng Bỏ phiếu xếp hạng và thí sinh 47 tuổi thắng $250,000."
-  }
-};
-
-let currentStageKey = "start";
 
 function setNarrativeStage(key, customAfter) {
   currentStageKey = key;
@@ -455,6 +561,7 @@ function setNarrativeStage(key, customAfter) {
 }
 
 function switchTab(tab) {
+  ensureGameShell();
   const isGuide = tab === "guide";
   const viewGuide = document.getElementById("view-guide");
   const viewPlay = document.getElementById("view-play");
@@ -477,3 +584,23 @@ function speakGuide() {
   utter.lang = "vi-VN";
   speechSynthesis.speak(utter);
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  ensureGameShell();
+  applyPlayerProfile(state.playerNumber, state.age);
+  refreshRosterUI();
+  setNarrativeStage("start");
+
+  const input = document.getElementById("txt-file-input");
+  if (input) {
+    input.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      window.CUSTOM_ROSTER = parseRosterText(text);
+      const count = Object.keys(window.CUSTOM_ROSTER).length;
+      setRosterStatus(`Đã nạp ${count} hồ sơ từ "${file.name}".`);
+    });
+  }
+  loadDefaultRosterTxt();
+});
