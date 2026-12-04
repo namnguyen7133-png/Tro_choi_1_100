@@ -1,848 +1,254 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tìm kiếm & Nghe đọc - Tro_choi_1_100</title>
-  <style>
-    :root {
-      --bg: #0d1117;
-      --card: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #58a6ff;
-      --green: #238636;
-      --green-hover: #2ea043;
-      --danger: #da3633;
-      --highlight: #f2cc60;
-      --highlight-bg: rgba(242, 204, 96, 0.25);
-      --reading-bg: rgba(88, 166, 255, 0.22);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-    }
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 20px 16px 130px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
-    }
-    header h1 {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-      color: var(--accent);
-    }
-    header p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-    .edge-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .btn {
-      padding: 8px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.88rem;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn.active-mode {
-      border-color: var(--accent);
-      background: rgba(88, 166, 255, 0.16);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .btn-edge {
-      background: #0078d4;
-      border-color: #0078d4;
-      color: #fff;
-      font-weight: 600;
-    }
-    .btn-edge:hover { background: #106ebe; color: #fff; }
-    .btn-primary {
-      background: var(--green);
-      border-color: rgba(240, 246, 252, 0.1);
-      color: #fff;
-      font-weight: 600;
-    }
-    .btn-primary:hover { background: var(--green-hover); color: #fff; }
-    .btn-stop {
-      background: var(--danger);
-      border-color: rgba(240, 246, 252, 0.15);
-      color: #fff;
-      font-weight: 600;
-    }
-    .btn-stop:hover { opacity: 0.92; color: #fff; }
-
-    .guide-box {
-      display: none;
-      background: rgba(0, 120, 212, 0.12);
-      border: 1px solid #0078d4;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-    }
-    .guide-box.show { display: block; }
-
-    .mode-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .mode-label {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-right: 4px;
-    }
-
-    .search-box {
-      background: var(--bg);
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .input-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    input[type="text"] {
-      flex: 1;
-      min-width: 220px;
-      padding: 11px 14px;
-      font-size: 1rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      outline: none;
-    }
-    input[type="text"]:focus { border-color: var(--accent); }
-    .options {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-    .options label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .tts-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-    }
-    .shortcut-hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-left: auto;
-    }
-    select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      max-width: 240px;
-    }
-    .status {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .file-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 18px;
-    }
-    .file-badge {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .file-badge:hover, .file-badge.active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .result-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-    .result-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      gap: 8px;
-    }
-    .result-title {
-      font-weight: 600;
-      color: var(--accent);
-      text-decoration: none;
-      word-break: break-word;
-    }
-    .result-title:hover { text-decoration: underline; }
-    .match-count {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .snippet {
-      font-size: 0.96rem;
-      padding: 6px 8px;
-      border-radius: 6px;
-      border-bottom: 1px dashed #262c34;
-      white-space: pre-wrap;
-      word-break: break-word;
-      cursor: pointer;
-    }
-    .snippet.reading {
-      background: var(--reading-bg);
-      border-left: 3px solid var(--accent);
-    }
-    .snippet:last-child { border-bottom: none; }
-    .line-num {
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-right: 8px;
-      user-select: none;
-    }
-    mark {
-      background: var(--highlight-bg);
-      color: var(--highlight);
-      padding: 0 2px;
-      border-radius: 3px;
-      font-weight: 600;
-    }
-
-    .floating-bar {
-      position: fixed;
-      left: 50%;
-      bottom: 10px;
-      transform: translateX(-50%);
-      z-index: 9999;
-      width: min(950px, calc(100% - 16px));
-      background: rgba(22, 27, 34, 0.97);
-      border: 1.5px solid var(--accent);
-      border-radius: 12px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(8px);
-    }
-    .floating-bar .btn {
-      padding: 7px 11px;
-      font-size: 0.85rem;
-    }
-    .floating-bar select {
-      max-width: 220px;
-      flex: 1;
-      min-width: 140px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tìm kiếm, Nghe đọc & Chơi game - Tro_choi_1_100</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#238636;--red:#da3633;--gold:#f2cc60}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.container{max-width:1100px;margin:auto;padding:20px 15px 120px}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:15px}
+h1{font-size:1.35rem;color:var(--accent);margin:0}header p{color:var(--muted);margin:4px 0 0;font-size:.88rem}
+button,.btn,select,input{font:inherit}button,.btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--green);color:white;border-color:var(--green)}.danger{background:var(--red);color:white;border-color:var(--red)}.edge{background:#0878d1;color:white;border-color:#0878d1}
+.tabs,.toolbar,.options,.file-list,.game-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{margin:12px 0}.tab.active,.mode.active{border-color:var(--accent);color:var(--accent);background:#142438}
+.panel{display:none}.panel.active{display:block}
+.modebar,.tts,.searchbox,.card,.game-card,.player{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0}
+.tts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tts select,select{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:7px;border-radius:7px;max-width:260px}
+.hint{color:var(--muted);font-size:.82rem;margin-left:auto}.searchrow{display:flex;gap:8px}.searchrow input{flex:1;min-width:180px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:11px}
+.options{font-size:.85rem;color:var(--muted);margin-top:8px}.options label{display:flex;gap:5px;align-items:center}
+.status{color:var(--muted);font-size:.88rem;margin:12px 0}.file-list{margin:10px 0 16px}.badge{border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:.82rem;cursor:pointer}.badge.active,.badge:hover{border-color:var(--accent);color:var(--accent)}
+.card h3,.game-card h3{font-size:1rem;color:var(--accent);margin:0}.cardhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:8px}
+.line{padding:7px 8px;border-bottom:1px dashed #30363d;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}.line:hover{background:#202a36}.line.reading{background:#18314a;border-left:3px solid var(--accent)}
+.num{color:var(--muted);font-size:.8rem;margin-right:8px}mark{background:#574719;color:#ffe08a;border-radius:3px}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.game-card{margin:0}.game-card p{color:var(--muted);font-size:.88rem;margin:7px 0}.tag{font-size:.75rem;color:var(--gold);border:1px solid #66551e;border-radius:12px;padding:2px 7px}
+.player{padding:0;overflow:hidden}.playerhead{padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.player iframe{width:100%;height:min(75vh,760px);min-height:520px;border:0;background:white}
+.floating{position:fixed;z-index:20;bottom:8px;left:50%;transform:translateX(-50%);width:min(1050px,calc(100% - 12px));background:#161b22f5;border:1px solid var(--accent);border-radius:12px;padding:7px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 25px #0009}
+.floating button{padding:6px 9px;font-size:.83rem}.floating select{flex:1;min-width:120px}
+.empty{color:var(--muted);padding:15px}.guide{display:none;background:#10283c;border:1px solid var(--accent);padding:10px;border-radius:8px}.guide.show{display:block}
+@media(max-width:600px){.container{padding:12px 10px 140px}.hint{margin-left:0}.player iframe{min-height:65vh}.searchrow{flex-wrap:wrap}.searchrow input{width:100%}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>Tra cứu & Nghe đọc: Tro_choi_1_100</h1>
-        <p>Kho của <strong>namnguyen7133-png</strong> — Đọc riêng .TXT hoặc lọc sạch chữ từ .HTML (đã lọc rác VTT/Video ID).</p>
-      </div>
-      <div class="edge-actions">
-        <button class="btn btn-edge" id="openEdgePcBtn" type="button">💻 Mở Edge (Máy tính)</button>
-        <button class="btn btn-edge" id="openEdgeMobileBtn" type="button">📱 Voice Aloud Edge (Điện thoại)</button>
-      </div>
-    </header>
-
-    <div class="guide-box" id="guideBox">
-      <strong>Hướng dẫn bật Đọc to (Voice Aloud) trên Edge:</strong><br/>
-      • <strong>Máy tính:</strong> Nhấn <code>Ctrl + Shift + U</code> hoặc bấm biểu tượng chữ <b>A</b> có sóng âm ở thanh địa chỉ.<br/>
-      • <strong>Điện thoại:</strong> Link đã được sao chép & thử mở bằng Microsoft Edge; bấm <b>Menu (☰ / ...)</b> ở thanh dưới → chọn <b>Đọc to (Read aloud)</b>.
-    </div>
-
-    <div class="mode-bar">
-      <span class="mode-label">Nguồn đọc:</span>
-      <button class="btn active-mode" id="modeAllBtn" type="button">Tất cả (.TXT + .HTML sạch)</button>
-      <button class="btn" id="modeTxtBtn" type="button">Chỉ file .TXT</button>
-      <button class="btn" id="modeHtmlBtn" type="button">Chỉ file .HTML (lọc chữ)</button>
-    </div>
-
-    <div class="tts-bar">
-      <button class="btn btn-primary" id="playBtn" type="button">▶ Đọc nội dung</button>
-      <button class="btn" id="pauseBtn" type="button">⏸ Tạm dừng</button>
-      <button class="btn btn-stop" id="stopBtn" type="button">⏹ Dừng ngay</button>
-      <button class="btn" id="autoScrollBtn" type="button">↕ Tự cuộn: Bật</button>
-      <select id="voiceSelect"></select>
-      <select id="rateSelect">
-        <option value="0.85">0.85x</option>
-        <option value="1" selected>1.0x</option>
-        <option value="1.15">1.15x</option>
-        <option value="1.3">1.3x</option>
-      </select>
-      <span class="shortcut-hint">Phím tắt: <b>Esc</b> dừng • <b>Space</b> tạm dừng/tiếp tục</span>
-    </div>
-
-    <div class="search-box">
-      <div class="input-row">
-        <input type="text" id="searchInput" placeholder="Nhập từ khóa hoặc ký tự cần tìm..." autocomplete="off" />
-        <button class="btn" id="clearBtn" type="button">Xóa</button>
-      </div>
-      <div class="options">
-        <label><input type="checkbox" id="ignoreAccents" checked /> Tìm không phân biệt dấu tiếng Việt</label>
-        <label><input type="checkbox" id="caseSensitive" /> Phân biệt chữ HOA / thường</label>
-        <label><input type="checkbox" id="cleanSubTrash" checked /> Lọc sạch rác VTT / Video ID / Trạng thái</label>
-      </div>
-    </div>
-
-    <div class="status" id="status">Đang tải danh sách tệp từ GitHub...</div>
-    <div class="file-list" id="fileList"></div>
-    <div id="results"></div>
-  </div>
-
-  <div class="floating-bar" id="floatingBar">
-    <button class="btn btn-primary" id="floatPlayBtn" type="button">▶ Đọc</button>
-    <button class="btn" id="floatPauseBtn" type="button">⏸ Tạm dừng</button>
-    <button class="btn btn-stop" id="floatStopBtn" type="button">⏹ Dừng (Esc)</button>
-    <button class="btn" id="floatScrollBtn" type="button">↕ Tự cuộn: Bật</button>
-    <select id="quickFileSelect" title="Chuyển nhanh sang tệp HTML/TXT khác"></select>
-    <button class="btn" id="scrollTopBtn" type="button">⬆ Đầu trang</button>
-  </div>
-
-  <script>
-    const OWNER = "namnguyen7133-png";
-    const REPO = "Tro_choi_1_100";
-    const BRANCH = "main";
-    const IGNORE_FILES = new Set(["index.html", "README.md", ".gitignore"]);
-
-    const searchInput = document.getElementById("searchInput");
-    const ignoreAccentsEl = document.getElementById("ignoreAccents");
-    const caseSensitiveEl = document.getElementById("caseSensitive");
-    const cleanSubTrashEl = document.getElementById("cleanSubTrash");
-    const statusEl = document.getElementById("status");
-    const fileListEl = document.getElementById("fileList");
-    const resultsEl = document.getElementById("results");
-    const clearBtn = document.getElementById("clearBtn");
-    const guideBox = document.getElementById("guideBox");
-
-    const modeAllBtn = document.getElementById("modeAllBtn");
-    const modeTxtBtn = document.getElementById("modeTxtBtn");
-    const modeHtmlBtn = document.getElementById("modeHtmlBtn");
-
-    const openEdgePcBtn = document.getElementById("openEdgePcBtn");
-    const openEdgeMobileBtn = document.getElementById("openEdgeMobileBtn");
-    const playBtn = document.getElementById("playBtn");
-    const pauseBtn = document.getElementById("pauseBtn");
-    const stopBtn = document.getElementById("stopBtn");
-    const autoScrollBtn = document.getElementById("autoScrollBtn");
-    const voiceSelect = document.getElementById("voiceSelect");
-    const rateSelect = document.getElementById("rateSelect");
-
-    const floatPlayBtn = document.getElementById("floatPlayBtn");
-    const floatPauseBtn = document.getElementById("floatPauseBtn");
-    const floatStopBtn = document.getElementById("floatStopBtn");
-    const floatScrollBtn = document.getElementById("floatScrollBtn");
-    const quickFileSelect = document.getElementById("quickFileSelect");
-    const scrollTopBtn = document.getElementById("scrollTopBtn");
-
-    openEdgePcBtn.onclick = () => {
-      guideBox.classList.add("show");
-      window.location.href = "microsoft-edge:" + window.location.href;
-    };
-
-    openEdgeMobileBtn.onclick = async () => {
-      const url = window.location.href;
-      try { await navigator.clipboard.writeText(url); } catch (_) {}
-      guideBox.classList.add("show");
-      if (/Android/i.test(navigator.userAgent)) {
-        window.location.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.microsoft.emmx;end";
-      } else {
-        window.location.href = "microsoft-edge:" + url;
-      }
-    };
-
-    let allDocs = [];
-    let sourceMode = "all";
-    let selectedFile = null;
-    let voices = [];
-    let isReading = false;
-    let autoScroll = true;
-    let currentLineIdx = 0;
-    let readSessionId = 0;
-
-    function updateAutoScrollButtons() {
-      const label = autoScroll ? "↕ Tự cuộn: Bật" : "↕ Tự cuộn: Tắt";
-      autoScrollBtn.textContent = label;
-      floatScrollBtn.textContent = label;
-    }
-
-    function toggleAutoScroll() {
-      autoScroll = !autoScroll;
-      updateAutoScrollButtons();
-    }
-
-    autoScrollBtn.onclick = toggleAutoScroll;
-    floatScrollBtn.onclick = toggleAutoScroll;
-    scrollTopBtn.onclick = () => {
-      stopReading();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    function loadVoices() {
-      if (typeof speechSynthesis === "undefined") return;
-      voices = speechSynthesis.getVoices();
-      voiceSelect.innerHTML = "";
-      const viVoices = voices.filter(v => v.lang.toLowerCase().includes("vi"));
-      const list = viVoices.length ? viVoices : voices;
-      list.forEach(v => {
-        const opt = document.createElement("option");
-        opt.value = v.name;
-        opt.textContent = `${v.name} (${v.lang})`;
-        if (v.name.includes("HoaiMy") || v.name.includes("NamMinh")) opt.selected = true;
-        voiceSelect.appendChild(opt);
-      });
-    }
-    loadVoices();
-    if (typeof speechSynthesis !== "undefined") speechSynthesis.onvoiceschanged = loadVoices;
-
-    function removeAccents(str) {
-      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    function sanitizeLine(rawLine, shouldCleanTrash) {
-      let line = rawLine.replace(/\u00a0/g, " ").trim();
-      if (!line) return "";
-      if (!shouldCleanTrash) return line;
-
-      if (/^Video ID\s*:/i.test(line)) return "";
-      if (/^Trạng thái\s*:/i.test(line)) return "";
-      if (/^WEBVTT$/i.test(line)) return "";
-      if (/^\d{2}:\d{2}(?::\d{2})?[.,]\d{3}\s*-->\s*\d{2}:\d{2}(?::\d{2})?[.,]\d{3}/.test(line)) return "";
-
-      line = line.replace(/🎬/g, "").trim();
-      line = line.replace(/_[A-Za-z0-9_-]{4,15}\.(?:vi|en|auto)\b.*$/i, "").trim();
-      line = line.replace(/\bCó Sub Việt\s*\(Đã xóa vtt\)\s*$/i, "").trim();
-      line = line.replace(/\(\s*Đã xóa vtt\s*\)\s*$/i, "").trim();
-      line = line.replace(/<[^>]+>/g, " ").replace(/\s{2,}/g, " ").trim();
-
-      return line;
-    }
-
-    function buildCleanLines(rawLines) {
-      const shouldCleanTrash = cleanSubTrashEl.checked;
-      const result = [];
-      for (const raw of rawLines) {
-        const cleaned = sanitizeLine(raw, shouldCleanTrash);
-        if (cleaned) {
-          result.push(cleaned);
-        }
-      }
-      return result;
-    }
-
-    function extractRawLinesFromHtml(rawHtml) {
-      const parser = new DOMParser();
-      const parsed = parser.parseFromString(rawHtml, "text/html");
-      parsed.querySelectorAll("script, style, noscript, svg, template").forEach(el => el.remove());
-
-      const bodyText = (parsed.body && (parsed.body.innerText || parsed.body.textContent)) || "";
-      return bodyText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
-    }
-
-    function extractRawLinesFromTxt(rawText) {
-      return rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
-    }
-
-    function getDocLines(doc) {
-      return buildCleanLines(doc.rawLines);
-    }
-
-    function getActiveDocs() {
-      if (sourceMode === "txt") {
-        return allDocs.filter(d => d.kind === "txt");
-      }
-      if (sourceMode === "html") {
-        return allDocs.filter(d => d.kind === "html");
-      }
-      return allDocs;
-    }
-
-    function syncQuickFileSelect() {
-      const docs = getActiveDocs();
-      quickFileSelect.innerHTML = "";
-      const allOpt = document.createElement("option");
-      allOpt.value = "";
-      allOpt.textContent = `Tất cả tệp (${docs.length})`;
-      if (selectedFile === null) allOpt.selected = true;
-      quickFileSelect.appendChild(allOpt);
-
-      docs.forEach(doc => {
-        const opt = document.createElement("option");
-        opt.value = doc.name;
-        opt.textContent = doc.name;
-        if (selectedFile === doc.name) opt.selected = true;
-        quickFileSelect.appendChild(opt);
-      });
-    }
-
-    quickFileSelect.onchange = () => {
-      stopReading();
-      selectedFile = quickFileSelect.value || null;
-      renderFileBadges();
-      renderResults();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    function setSourceMode(mode) {
-      stopReading();
-      sourceMode = mode;
-      selectedFile = null;
-
-      modeAllBtn.classList.toggle("active-mode", mode === "all");
-      modeTxtBtn.classList.toggle("active-mode", mode === "txt");
-      modeHtmlBtn.classList.toggle("active-mode", mode === "html");
-
-      const docs = getActiveDocs();
-      if (docs.length > 0) selectedFile = docs[0].name;
-
-      const modeText = mode === "txt" ? "chế độ chỉ .TXT" : mode === "html" ? "chế độ chỉ .HTML (đã lọc mã)" : "chế độ tất cả";
-      statusEl.textContent = `Đang hiển thị ${docs.length} tệp (${modeText}).`;
-      syncQuickFileSelect();
-      renderFileBadges();
-      renderResults();
-    }
-
-    modeAllBtn.onclick = () => setSourceMode("all");
-    modeTxtBtn.onclick = () => setSourceMode("txt");
-    modeHtmlBtn.onclick = () => setSourceMode("html");
-
-    function highlightText(line, query, ignoreAccents, caseSensitive) {
-      if (!query) return escapeHtml(line);
-      const normLine = ignoreAccents ? removeAccents(line) : line;
-      const normQuery = ignoreAccents ? removeAccents(query) : query;
-      const haystack = caseSensitive ? normLine : normLine.toLowerCase();
-      const needle = caseSensitive ? normQuery : normQuery.toLowerCase();
-      if (!needle) return escapeHtml(line);
-
-      let result = "", i = 0;
-      while (i < line.length) {
-        const idx = haystack.indexOf(needle, i);
-        if (idx === -1) {
-          result += escapeHtml(line.slice(i));
-          break;
-        }
-        result += escapeHtml(line.slice(i, idx));
-        result += `<mark>${escapeHtml(line.slice(idx, idx + needle.length))}</mark>`;
-        i = idx + needle.length;
-      }
-      return result;
-    }
-
-    async function loadRepoFiles() {
-      try {
-        const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
-        const res = await fetch(apiUrl);
-        if (!res.ok) throw new Error("Không thể tải cây thư mục từ GitHub API.");
-        const data = await res.json();
-
-        const files = (data.tree || []).filter(item => {
-          if (item.type !== "blob" || IGNORE_FILES.has(item.path)) return false;
-          const lower = item.path.toLowerCase();
-          return lower.endsWith(".txt") || lower.endsWith(".html") || lower.endsWith(".htm");
-        });
-
-        statusEl.textContent = `Đang tải ${files.length} tệp (.txt và .html)...`;
-
-        allDocs = await Promise.all(
-          files.map(async f => {
-            const encoded = encodeURIComponent(f.path).replace(/%2F/g, "/");
-            const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encoded}`;
-            const htmlUrl = `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encoded}`;
-            const textRes = await fetch(rawUrl);
-            const buf = textRes.ok ? await textRes.arrayBuffer() : new ArrayBuffer(0);
-            const rawContent = new TextDecoder("utf-8").decode(buf);
-            const isHtml = f.path.toLowerCase().endsWith(".html") || f.path.toLowerCase().endsWith(".htm");
-            const rawLines = isHtml ? extractRawLinesFromHtml(rawContent) : extractRawLinesFromTxt(rawContent);
-            return {
-              name: f.path,
-              kind: isHtml ? "html" : "txt",
-              htmlUrl,
-              rawLines
-            };
-          })
-        );
-
-        const docs = getActiveDocs();
-        if (docs.length > 0) selectedFile = docs[0].name;
-        statusEl.textContent = `Đã tải xong ${allDocs.length} tệp. Đã bật lọc sạch rác VTT & Video ID.`;
-        syncQuickFileSelect();
-        renderFileBadges();
-        renderResults();
-      } catch (err) {
-        statusEl.textContent = "Lỗi: " + err.message;
-      }
-    }
-
-    function renderFileBadges() {
-      const docs = getActiveDocs();
-      fileListEl.innerHTML = "";
-      const allBtn = document.createElement("span");
-      allBtn.className = "file-badge" + (selectedFile === null ? " active" : "");
-      allBtn.textContent = `Tất cả (${docs.length})`;
-      allBtn.onclick = () => {
-        stopReading();
-        selectedFile = null;
-        syncQuickFileSelect();
-        renderFileBadges();
-        renderResults();
-      };
-      fileListEl.appendChild(allBtn);
-
-      docs.forEach(doc => {
-        const badge = document.createElement("span");
-        badge.className = "file-badge" + (selectedFile === doc.name ? " active" : "");
-        badge.textContent = doc.name;
-        badge.onclick = () => {
-          stopReading();
-          selectedFile = selectedFile === doc.name ? null : doc.name;
-          syncQuickFileSelect();
-          renderFileBadges();
-          renderResults();
-        };
-        fileListEl.appendChild(badge);
-      });
-    }
-
-    function renderResults() {
-      const docs = getActiveDocs();
-      const rawQuery = searchInput.value.trim();
-      const ignoreAccents = ignoreAccentsEl.checked;
-      const caseSensitive = caseSensitiveEl.checked;
-      const targetDocs = selectedFile ? docs.filter(d => d.name === selectedFile) : docs;
-
-      if (!rawQuery) {
-        if (selectedFile && targetDocs.length) {
-          const doc = targetDocs[0];
-          const lines = getDocLines(doc);
-          const tagLabel = doc.kind === "html" ? "HTML đã lọc mã" : "TXT thuần";
-          resultsEl.innerHTML = `
-            <div class="result-card">
-              <div class="result-header">
-                <a class="result-title" href="${doc.htmlUrl}" target="_blank">${escapeHtml(doc.name)}</a>
-                <span class="match-count">${tagLabel} • ${lines.length} câu sạch</span>
-              </div>
-              ${lines.map((line, idx) =>
-                `<div class="snippet"><span class="line-num">${idx + 1}</span>${escapeHtml(line)}</div>`
-              ).join("")}
-            </div>`;
-          bindReadClicks();
-        } else {
-          resultsEl.innerHTML = "";
-        }
-        return;
-      }
-
-      let normQuery = ignoreAccents ? removeAccents(rawQuery) : rawQuery;
-      if (!caseSensitive) normQuery = normQuery.toLowerCase();
-
-      let totalMatches = 0, matchedFiles = 0, html = "";
-
-      targetDocs.forEach(doc => {
-        const lines = getDocLines(doc);
-        const matchedLines = [];
-        lines.forEach((line, idx) => {
-          if (!line.trim()) return;
-          let normLine = ignoreAccents ? removeAccents(line) : line;
-          if (!caseSensitive) normLine = normLine.toLowerCase();
-          if (normLine.includes(normQuery)) {
-            matchedLines.push({ lineNum: idx + 1, text: line });
-          }
-        });
-
-        if (matchedLines.length > 0) {
-          matchedFiles++;
-          totalMatches += matchedLines.length;
-          const tagLabel = doc.kind === "html" ? "HTML đã lọc mã" : "TXT thuần";
-          html += `
-            <div class="result-card">
-              <div class="result-header">
-                <a class="result-title" href="${doc.htmlUrl}" target="_blank">${escapeHtml(doc.name)}</a>
-                <span class="match-count">${tagLabel} • ${matchedLines.length} dòng khớp</span>
-              </div>
-              ${matchedLines.map(m =>
-                `<div class="snippet"><span class="line-num">#${m.lineNum}</span>${highlightText(m.text, rawQuery, ignoreAccents, caseSensitive)}</div>`
-              ).join("")}
-            </div>`;
-        }
-      });
-
-      statusEl.textContent = `Tìm thấy ${totalMatches} dòng khớp trong ${matchedFiles} tệp cho "${rawQuery}".`;
-      resultsEl.innerHTML = html || `<p style="color: var(--muted);">Không tìm thấy kết quả nào phù hợp.</p>`;
-      bindReadClicks();
-    }
-
-    function bindReadClicks() {
-      document.querySelectorAll(".snippet").forEach((el, idx) => {
-        el.onclick = () => startReadingFrom(idx);
-      });
-    }
-
-    function stopReading() {
-      readSessionId++;
-      isReading = false;
-      if (typeof speechSynthesis !== "undefined") {
-        speechSynthesis.cancel();
-      }
-      document.querySelectorAll(".snippet.reading").forEach(el => el.classList.remove("reading"));
-    }
-
-    function togglePauseResume() {
-      if (typeof speechSynthesis === "undefined") return;
-      if (speechSynthesis.paused) {
-        speechSynthesis.resume();
-      } else if (speechSynthesis.speaking) {
-        speechSynthesis.pause();
-      }
-    }
-
-    function startReadingFrom(startIndex = 0) {
-      const snippets = Array.from(document.querySelectorAll(".snippet"));
-      if (!snippets.length || typeof speechSynthesis === "undefined") return;
-      stopReading();
-      const session = readSessionId;
-      isReading = true;
-      currentLineIdx = startIndex;
-
-      function next() {
-        if (!isReading || session !== readSessionId || currentLineIdx >= snippets.length) {
-          if (session === readSessionId) stopReading();
-          return;
-        }
-        document.querySelectorAll(".snippet.reading").forEach(el => el.classList.remove("reading"));
-        const el = snippets[currentLineIdx];
-        el.classList.add("reading");
-        if (autoScroll) {
-          el.scrollIntoView({ behavior: "auto", block: "center" });
-        }
-
-        const cleanText = el.textContent.replace(/^#?\d+\s*/, "").trim();
-        if (!cleanText) {
-          currentLineIdx++;
-          next();
-          return;
-        }
-
-        const u = new SpeechSynthesisUtterance(cleanText);
-        const chosen = voices.find(v => v.name === voiceSelect.value);
-        if (chosen) u.voice = chosen;
-        u.lang = "vi-VN";
-        u.rate = parseFloat(rateSelect.value) || 1;
-        u.onend = () => {
-          if (isReading && session === readSessionId) {
-            currentLineIdx++;
-            next();
-          }
-        };
-        u.onerror = () => {
-          if (isReading && session === readSessionId) {
-            currentLineIdx++;
-            next();
-          }
-        };
-        speechSynthesis.speak(u);
-      }
-      next();
-    }
-
-    playBtn.onclick = () => startReadingFrom(0);
-    floatPlayBtn.onclick = () => startReadingFrom(0);
-    pauseBtn.onclick = togglePauseResume;
-    floatPauseBtn.onclick = togglePauseResume;
-    stopBtn.onclick = stopReading;
-    floatStopBtn.onclick = stopReading;
-
-    document.addEventListener("keydown", (e) => {
-      const activeTag = document.activeElement && document.activeElement.tagName;
-      const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
-
-      if (e.key === "Escape" || (e.altKey && e.key.toLowerCase() === "s")) {
-        e.preventDefault();
-        stopReading();
-      } else if (e.code === "Space" && !isTyping && isReading) {
-        e.preventDefault();
-        togglePauseResume();
-      }
-    });
-
-    searchInput.addEventListener("input", () => { stopReading(); renderResults(); });
-    ignoreAccentsEl.addEventListener("change", renderResults);
-    caseSensitiveEl.addEventListener("change", renderResults);
-    cleanSubTrashEl.addEventListener("change", () => { stopReading(); renderResults(); });
-    clearBtn.addEventListener("click", () => {
-      stopReading();
-      searchInput.value = "";
-      searchInput.focus();
-      renderResults();
-    });
-
-    loadRepoFiles();
-  </script>
+<div class="container">
+<header><div><h1>Tra cứu, Nghe đọc & Chơi game</h1><p>Kho GitHub: namnguyen7133-png / Tro_choi_1_100 — tách riêng nội dung đọc và trò chơi để không làm hỏng mã game.</p></div>
+<div class="toolbar"><button class="edge" id="edgeBtn">💻 Mở bằng Edge</button><button id="reloadBtn">⟳ Tải lại kho</button></div></header>
+<div class="guide" id="guide">Nếu Edge không tự mở: sao chép địa chỉ trang này, dán vào thanh địa chỉ Microsoft Edge. Trên điện thoại, dùng menu Edge → Đọc to.</div>
+
+<div class="tabs">
+<button class="tab active" data-tab="readPanel">📖 Tìm kiếm & Nghe đọc</button>
+<button class="tab" data-tab="gamePanel">🎮 Kho trò chơi</button>
+</div>
+
+<section class="panel active" id="readPanel">
+<div class="modebar toolbar"><span style="color:var(--muted)">Nguồn đọc:</span><button class="mode active" data-mode="all">TXT + HTML sạch</button><button class="mode" data-mode="txt">Chỉ TXT</button><button class="mode" data-mode="html">Chỉ HTML</button></div>
+<div class="tts">
+<button class="primary" id="playBtn">▶ Đọc nội dung</button><button id="pauseBtn">⏸ Tạm dừng / Tiếp tục</button><button class="danger" id="stopBtn">⏹ Dừng</button>
+<label><input type="checkbox" id="autoScroll" checked> Tự cuộn</label>
+<select id="voiceSelect" aria-label="Giọng đọc"></select>
+<select id="rateSelect" aria-label="Tốc độ"><option value=".8">0.8x</option><option value="1" selected>1.0x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select>
+<span class="hint">Esc: dừng · Space: tạm dừng</span>
+</div>
+<div class="searchbox"><div class="searchrow"><input id="searchInput" type="text" placeholder="Tìm từ khóa hoặc câu cần tìm..." autocomplete="off"><button id="clearBtn">Xóa</button></div>
+<div class="options"><label><input type="checkbox" id="ignoreAccents" checked> Không phân biệt dấu</label><label><input type="checkbox" id="caseSensitive"> Phân biệt HOA/thường</label><label><input type="checkbox" id="cleanTrash" checked> Lọc rác phụ đề / Video ID / đường dẫn</label><label><input type="checkbox" id="readOnlyText" checked> Ưu tiên đoạn văn, tiêu đề, danh sách</label></div></div>
+<div class="status" id="readStatus">Đang tải danh sách tệp...</div><div class="file-list" id="fileList"></div><div id="readResults"></div>
+</section>
+
+<section class="panel" id="gamePanel">
+<div class="modebar"><strong>Trò chơi tìm được trong kho</strong><span class="hint">Mở bằng GitHub Pages để giữ nguyên CSS, JavaScript, âm thanh và dữ liệu đi kèm.</span></div>
+<div class="status" id="gameStatus">Đang nhận diện trang trò chơi...</div>
+<div class="game-grid" id="gameList"></div>
+<div class="player" id="player" hidden><div class="playerhead"><strong id="playerTitle">Trò chơi</strong><div class="toolbar"><a class="btn primary" id="openGameNew" target="_blank" rel="noopener">Mở riêng cửa sổ</a><button id="closeGame">Đóng trò chơi</button></div></div><iframe id="gameFrame" title="Khu vực chơi game" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe></div>
+</section>
+</div>
+
+<div class="floating">
+<button class="primary" id="floatPlay">▶ Đọc</button><button id="floatPause">⏸ Dừng / Tiếp</button><button class="danger" id="floatStop">⏹ Ngừng</button>
+<select id="quickFile" title="Chọn tệp đọc"><option value="">Tất cả tệp</option></select><button id="topBtn">⬆ Đầu trang</button>
+</div>
+
+<script>
+"use strict";
+const OWNER="namnguyen7133-png", REPO="Tro_choi_1_100", BRANCH="main";
+const PAGES_BASE=`https://${OWNER}.github.io/${REPO}/`;
+const API=`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+const $=id=>document.getElementById(id);
+let repoFiles=[],docs=[],games=[],mode="all",selectedFile="",voices=[],reading=false,session=0,readIndex=0,currentLines=[];
+const ignoredReadFiles=new Set(["index.html","readme.md",".gitignore"]);
+const textExt=[".txt",".html",".htm"];
+const assetExt=[".js",".css",".json",".xml",".svg",".mp3",".wav",".ogg",".webm",".png",".jpg",".jpeg",".gif",".webp",".woff",".woff2"];
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function normalize(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d");}
+function cleanLine(raw){
+ let s=String(raw).replace(/\u00a0/g," ").replace(/\s+/g," ").trim();
+ if(!s)return "";
+ if(!$("cleanTrash").checked)return s;
+ if(/^(WEBVTT|NOTE)(\s|$)/i.test(s)||/^(Video ID|Trạng thái|Subtitle|Nguồn phụ đề)\s*:/i.test(s))return "";
+ if(/^\d{1,2}:\d{2}(?::\d{2})?[,.]\d{3}\s*-->/.test(s))return "";
+ if(/^[a-z0-9_-]{10,}$/i.test(s)&&!/[aeiouy]{2}/i.test(s))return "";
+ s=s.replace(/https?:\/\/\S+/gi,"").replace(/\bwww\.\S+/gi,"");
+ s=s.replace(/🎬|📺/g,"").replace(/\(\s*Đã xóa vtt\s*\)/gi,"").trim();
+ return s;
+}
+function htmlToLines(source){
+ const doc=new DOMParser().parseFromString(source,"text/html");
+ doc.querySelectorAll("script,style,noscript,template,svg,canvas,iframe,object,embed,form,button,input,select,textarea,nav,footer,header,dialog,[hidden],[aria-hidden='true']").forEach(e=>e.remove());
+ // Loại các vùng giao diện điều khiển, nhưng không xóa toàn bộ div vì game có thể chứa nội dung truyện.
+ doc.querySelectorAll("[class],[id],[role]").forEach(e=>{
+  const marker=((e.className&&String(e.className))+" "+(e.id||"")+" "+(e.getAttribute("role")||"")).toLowerCase();
+  if(/\b(cookie|navbar|navigation|toolbar|controls?|ads?|advert|share-buttons?|social-links?|breadcrumb|sidebar)\b/.test(marker))e.remove();
+ });
+ let nodes=[];
+ const selector=$("readOnlyText").checked?"h1,h2,h3,h4,p,li,blockquote,figcaption,dt,dd":"body";
+ doc.querySelectorAll(selector).forEach(e=>{
+  const text=(e.innerText||e.textContent||"").replace(/\s+/g," ").trim();
+  if(text)nodes.push(text);
+ });
+ if(!nodes.length)nodes=[(doc.body?.innerText||doc.body?.textContent||"").replace(/\s+/g," ").trim()];
+ const seen=new Set(),out=[];
+ for(const item of nodes){const s=cleanLine(item);if(s&&s.length>1&&!seen.has(s)){seen.add(s);out.push(s);}}
+ return out;
+}
+function txtToLines(source){return source.replace(/\r/g,"").split("\n").map(cleanLine).filter(Boolean);}
+function docLines(d){return d.lines;}
+function activeDocs(){return docs.filter(d=>(mode==="all"||d.kind===mode)&&(!selectedFile||d.path===selectedFile));}
+function stopRead(){session++;reading=false;if("speechSynthesis"in window)speechSynthesis.cancel();document.querySelectorAll(".line.reading").forEach(x=>x.classList.remove("reading"));}
+function loadVoices(){
+ if(!("speechSynthesis"in window))return;
+ voices=speechSynthesis.getVoices();const sel=$("voiceSelect");sel.innerHTML="";
+ const vi=voices.filter(v=>/^vi/i.test(v.lang));const list=vi.length?vi:voices;
+ list.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=`${v.name} (${v.lang})`;sel.appendChild(o);});
+ const preferred=list.find(v=>/hoaimy|namminh|vietnam/i.test(v.name));if(preferred)sel.value=preferred.name;
+}
+if("speechSynthesis"in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function speakFrom(index){
+ stopRead();if(!("speechSynthesis"in window)){alert("Trình duyệt này không hỗ trợ đọc thành tiếng.");return;}
+ const lines=Array.from(document.querySelectorAll("#readResults .line"));if(!lines.length)return;
+ currentLines=lines;readIndex=index;const my=session;reading=true;
+ const next=()=>{
+  if(!reading||my!==session)return;
+  if(readIndex>=currentLines.length){stopRead();return;}
+  const el=currentLines[readIndex];document.querySelectorAll(".line.reading").forEach(x=>x.classList.remove("reading"));el.classList.add("reading");
+  if($("autoScroll").checked)el.scrollIntoView({behavior:"auto",block:"center"});
+  const text=el.dataset.speech||el.textContent.replace(/^\s*#?\d+\s*/,"").trim();
+  if(!text){readIndex++;next();return;}
+  const u=new SpeechSynthesisUtterance(text);const v=voices.find(x=>x.name===$("voiceSelect").value);
+  if(v){u.voice=v;u.lang=v.lang;}else u.lang="vi-VN";
+  u.rate=Number($("rateSelect").value)||1;
+  u.onend=()=>{if(reading&&my===session){readIndex++;next();}};
+  u.onerror=()=>{if(reading&&my===session){readIndex++;next();}};
+  speechSynthesis.speak(u);
+ };
+ next();
+}
+function pauseRead(){if(!("speechSynthesis"in window))return;if(speechSynthesis.paused)speechSynthesis.resume();else if(speechSynthesis.speaking)speechSynthesis.pause();}
+function renderFileBadges(){
+ const list=$("fileList");list.innerHTML="";
+ const all=document.createElement("button");all.className="badge"+(!selectedFile?" active":"");all.textContent=`Tất cả (${activeDocs().length})`;all.onclick=()=>{stopRead();selectedFile="";renderRead();};list.appendChild(all);
+ docs.filter(d=>mode==="all"||d.kind===mode).forEach(d=>{const b=document.createElement("button");b.className="badge"+(selectedFile===d.path?" active":"");b.textContent=d.path;b.onclick=()=>{stopRead();selectedFile=selectedFile===d.path?"":d.path;renderRead();};list.appendChild(b);});
+ const q=$("quickFile");q.innerHTML='<option value="">Tất cả tệp</option>';
+ docs.filter(d=>mode==="all"||d.kind===mode).forEach(d=>{const o=document.createElement("option");o.value=d.path;o.textContent=d.path;q.appendChild(o);});
+ q.value=selectedFile;
+}
+function matchLine(line,q){
+ let a=$("ignoreAccents").checked?normalize(line):line,b=$("ignoreAccents").checked?normalize(q):q;
+ if(!$("caseSensitive").checked){a=a.toLowerCase();b=b.toLowerCase();}
+ return a.includes(b);
+}
+function renderRead(){
+ renderFileBadges();const target=activeDocs(),q=$("searchInput").value.trim();let html="",count=0;
+ target.forEach(d=>{
+  const lines=docLines(d),matches=q?lines.map((t,i)=>({t,i})).filter(x=>matchLine(x.t,q)):lines.map((t,i)=>({t,i}));
+  if(!matches.length)return;count+=matches.length;
+  html+=`<article class="card"><div class="cardhead"><h3>${esc(d.path)}</h3><span class="hint">${d.kind.toUpperCase()} · ${matches.length} dòng</span></div>`;
+  matches.forEach(m=>{
+   let content=esc(m.t);
+   if(q){const pos=m.t.toLowerCase().indexOf(q.toLowerCase());if(pos>=0)content=esc(m.t.slice(0,pos))+"<mark>"+esc(m.t.slice(pos,pos+q.length))+"</mark>"+esc(m.t.slice(pos+q.length));}
+   html+=`<div class="line" data-speech="${esc(m.t)}"><span class="num">${m.i+1}</span>${content}</div>`;
+  });
+  html+="</article>";
+ });
+ $("readResults").innerHTML=html||'<div class="empty">Không có nội dung phù hợp. Hãy thử đổi từ khóa hoặc chế độ nguồn đọc.</div>';
+ $("readStatus").textContent=q?`Tìm thấy ${count} dòng trong ${target.length} tệp đang chọn.`:`Đang hiển thị ${count} dòng sạch từ ${target.length} tệp.`;
+ document.querySelectorAll("#readResults .line").forEach((el,i)=>el.addEventListener("click",()=>speakFrom(i)));
+}
+function pageUrl(path){return PAGES_BASE+path.split("/").map(encodeURIComponent).join("/");}
+function discoverGames(){
+ const htmlFiles=repoFiles.filter(f=>/\.(html?|xhtml)$/i.test(f.path)&&!ignoredReadFiles.has(f.path.toLowerCase()));
+ const jsCss=repoFiles.filter(f=>/\.(js|css)$/i.test(f.path));
+ const known=new Set(repoFiles.map(f=>f.path));
+ games=htmlFiles.map(f=>{
+  const raw=f.content||"",refs=[...raw.matchAll(/(?:src|href)\s*=\s*["']([^"']+\.(?:js|css|json))[^"']*["']/gi)].map(m=>m[1]);
+  const deps=refs.filter(r=>!/^https?:|^\/\//i.test(r)).map(r=>{try{return decodeURIComponent(new URL(r,pageUrl(f.path)).pathname.split(`/${REPO}/`).pop());}catch(_){return r.replace(/^\.\//,"");}}).filter(r=>known.has(r)||known.has(f.path.split("/").slice(0,-1).concat(r).join("/")));
+  const localAssets=jsCss.filter(a=>a.path.startsWith(f.path.split("/").slice(0,-1).join("/")+"/")&&a.path!==f.path);
+  const title=(raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]?.replace(/<[^>]+>/g,"").trim()||f.path.split("/").pop();
+  const isStandalone=deps.length===0&&localAssets.length===0;
+  return {path:f.path,title,kind:isStandalone?"HTML độc lập":"HTML + tài nguyên đi kèm",deps:[...new Set([...deps,...localAssets.map(a=>a.path)])],url:pageUrl(f.path)};
+ });
+}
+function renderGames(){
+ $("gameStatus").textContent=`Tìm thấy ${games.length} trang HTML có thể mở chơi. Tệp JS/CSS được giữ nguyên, không đưa vào phần đọc thành tiếng.`;
+ const root=$("gameList");root.innerHTML="";
+ if(!games.length){root.innerHTML='<div class="empty">Chưa tìm thấy trang HTML trò chơi. Có thể kho chỉ có mã JS/CSS mà chưa có trang HTML làm điểm khởi chạy.</div>';return;}
+ games.forEach(g=>{
+  const card=document.createElement("article");card.className="game-card";
+  card.innerHTML=`<div class="toolbar" style="justify-content:space-between"><h3>${esc(g.title)}</h3><span class="tag">${esc(g.kind)}</span></div><p>Trang: ${esc(g.path)}</p><p>${g.deps.length?`Tài nguyên liên quan: ${g.deps.length} tệp`:"Không phát hiện tệp JS/CSS tham chiếu trực tiếp."}</p><div class="game-actions"><button class="primary">▶ Chơi ngay</button><a class="btn" href="${esc(g.url)}" target="_blank" rel="noopener">Mở tab mới ↗</a><button class="showDeps">Xem tệp đi kèm</button></div><div class="deps" hidden style="color:var(--muted);font-size:.82rem;margin-top:8px"></div>`;
+  card.querySelector(".primary").onclick=()=>openGame(g);
+  card.querySelector(".showDeps").onclick=()=>{const d=card.querySelector(".deps");d.hidden=!d.hidden;d.textContent=g.deps.length?g.deps.join(" · "):"Không thấy liên kết JS/CSS tương đối trong HTML này. Có thể game tải tài nguyên bằng đường dẫn động.";};
+  root.appendChild(card);
+ });
+}
+function openGame(g){
+ stopRead();$("player").hidden=false;$("playerTitle").textContent=g.title;$("gameFrame").src=g.url;$("openGameNew").href=g.url;
+ $("player").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadRepo(){
+ stopRead();$("readStatus").textContent="Đang tải danh sách tệp GitHub...";
+ $("gameStatus").textContent="Đang quét cấu trúc trò chơi...";
+ try{
+  const res=await fetch(API,{cache:"no-store"});if(!res.ok)throw new Error(`GitHub trả về mã ${res.status}. Có thể API đang giới hạn lượt truy cập.`);
+  const tree=await res.json();if(tree.truncated)throw new Error("GitHub trả về cây thư mục chưa đầy đủ (truncated).");
+  repoFiles=(tree.tree||[]).filter(x=>x.type==="blob");
+  const wanted=repoFiles.filter(f=>/\.(txt|html?|js|css|json)$/i.test(f.path));
+  $("readStatus").textContent=`Đang tải ${wanted.length} tệp TXT/HTML/JS/CSS/JSON...`;
+  const loaded=await Promise.all(wanted.map(async f=>{
+   const url=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
+   try{const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);const content=await r.text();return {...f,content};}
+   catch(e){return {...f,content:"",loadError:e.message};}
+  }));
+  const byPath=new Map(loaded.map(f=>[f.path,f]));repoFiles=repoFiles.map(f=>byPath.get(f.path)||f);
+  docs=loaded.filter(f=>/\.(txt|html?)$/i.test(f.path)&&!ignoredReadFiles.has(f.path.toLowerCase())&&!f.loadError).map(f=>{
+   const isHtml=/\.html?$/i.test(f.path);
+   return {path:f.path,kind:isHtml?"html":"txt",lines:isHtml?htmlToLines(f.content):txtToLines(f.content),url:f.url};
+  });
+  discoverGames();renderGames();renderRead();
+  const errors=loaded.filter(f=>f.loadError).length;
+  $("readStatus").textContent+=` Hoàn tất: ${docs.length} tệp đọc; ${games.length} trang chơi.${errors?` ${errors} tệp không tải được.`:""}`;
+ }catch(e){$("readStatus").textContent="Không tải được kho: "+e.message;$("gameStatus").textContent="Không thể quét trò chơi: "+e.message;}
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{stopRead();mode=b.dataset.mode;selectedFile="";document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x===b));renderRead();});
+$("playBtn").onclick=$("floatPlay").onclick=()=>speakFrom(0);
+$("pauseBtn").onclick=$("floatPause").onclick=pauseRead;
+$("stopBtn").onclick=$("floatStop").onclick=stopRead;
+$("searchInput").addEventListener("input",()=>{stopRead();renderRead();});
+["ignoreAccents","caseSensitive","cleanTrash","readOnlyText"].forEach(id=>$(id).addEventListener("change",()=>{stopRead();docs=docs.map(d=>{const f=repoFiles.find(x=>x.path===d.path);return f?{...d,lines:d.kind==="html"?htmlToLines(f.content):txtToLines(f.content)}:d;});renderRead();}));
+$("clearBtn").onclick=()=>{$("searchInput").value="";stopRead();renderRead();$("searchInput").focus();};
+$("quickFile").onchange=()=>{stopRead();selectedFile=$("quickFile").value;renderRead();};
+$("topBtn").onclick=()=>{stopRead();window.scrollTo({top:0,behavior:"smooth"});};
+$("reloadBtn").onclick=loadRepo;
+$("closeGame").onclick=()=>{$("gameFrame").src="about:blank";$("player").hidden=true;};
+$("edgeBtn").onclick=()=>{$("guide").classList.toggle("show");try{window.location.href="microsoft-edge:"+location.href;}catch(_){}};
+document.addEventListener("keydown",e=>{
+ const tag=document.activeElement?.tagName;const typing=["INPUT","TEXTAREA","SELECT"].includes(tag);
+ if(e.key==="Escape"){stopRead();}
+ else if(e.code==="Space"&&!typing&&reading){e.preventDefault();pauseRead();}
+});
+loadRepo();
+</script>
 </body>
 </html>
