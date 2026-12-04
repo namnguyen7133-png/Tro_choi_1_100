@@ -1,7 +1,7 @@
 let _luckySpinInterval = null;
 let _luckyEnterTimeout = null;
 
-function spinLuckyNumber() {
+function clearLuckySpinTimers() {
   if (_luckySpinInterval) {
     clearInterval(_luckySpinInterval);
     _luckySpinInterval = null;
@@ -10,20 +10,43 @@ function spinLuckyNumber() {
     clearTimeout(_luckyEnterTimeout);
     _luckyEnterTimeout = null;
   }
+}
+
+function getPersonByNumberSafe(num) {
+  const n = Number(num);
+  if (!Number.isFinite(n)) return null;
+  if (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[n]) {
+    return ROSTER[n];
+  }
+  if (typeof window !== 'undefined' && window.CUSTOM_ROSTER && window.CUSTOM_ROSTER[n]) {
+    return window.CUSTOM_ROSTER[n];
+  }
+  if (typeof activeProfile !== 'undefined' && activeProfile && Number(activeProfile.number) === n) {
+    return activeProfile;
+  }
+  return null;
+}
+
+function spinLuckyNumber() {
+  clearLuckySpinTimers();
 
   const minEl = document.getElementById('min-num');
   const maxEl = document.getElementById('max-num');
   let min = parseInt(minEl && minEl.value, 10);
   let max = parseInt(maxEl && maxEl.value, 10);
-  if (isNaN(min) || isNaN(max)) {
+
+  if (Number.isNaN(min) && Number.isNaN(max)) {
     min = 1;
     max = 100;
+  } else if (Number.isNaN(min)) {
+    min = Math.min(1, max);
+  } else if (Number.isNaN(max)) {
+    max = Math.max(min, 100);
   }
+
   if (min > max) {
     [min, max] = [max, min];
   }
-  min = Math.max(1, min);
-  max = Math.min(100, max);
 
   const numEl = document.getElementById('lucky-num');
   const msgEl = document.getElementById('lucky-msg');
@@ -54,17 +77,10 @@ function spinLuckyNumber() {
         renderProfileByNumber(age);
       }
 
-      const rosterPerson =
-        (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[age]) ||
-        (typeof window !== 'undefined' && window.CUSTOM_ROSTER && window.CUSTOM_ROSTER[age]) ||
-        null;
-
-      const profileName =
-        (typeof activeProfile !== 'undefined' && activeProfile && activeProfile.name) ||
-        (rosterPerson && rosterPerson.name) ||
-        null;
-
+      const rosterPerson = getPersonByNumberSafe(age);
+      const profileName = (rosterPerson && rosterPerson.name) || null;
       const label = profileName ? `${profileName} (số ${age})` : `số ${age}`;
+
       if (msgEl) {
         msgEl.innerText = `Quay trúng ${label}! Đang vào vòng chơi...`;
       }
