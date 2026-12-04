@@ -11,6 +11,59 @@ const state = {
   teamSize: TEAM_TARGET_SIZE
 };
 
+function parseRosterText(rawText) {
+  const parsedMap = {};
+  const lines = String(rawText || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+
+  lines.forEach((line, idx) => {
+    const parts = line.split('|').map((s) => s.trim());
+    let num = idx + 1;
+    let name = '';
+    let birthDate = '';
+    let birthTime = '';
+    let gender = '';
+    let deathDate = '';
+    let deathTime = '';
+
+    if (/^\d+$/.test(parts[0])) {
+      num = Number(parts[0]);
+      name = parts[1] || `Thí sinh #${num}`;
+      birthDate = parts[2] || '';
+      birthTime = parts[3] || '';
+      gender = parts[4] || '';
+      deathDate = parts[5] || '';
+      deathTime = parts[6] || '';
+    } else {
+      name = parts[0] || `Thí sinh #${num}`;
+      birthDate = parts[1] || '';
+      birthTime = parts[2] || '';
+      gender = parts[3] || '';
+      deathDate = parts[4] || '';
+      deathTime = parts[5] || '';
+    }
+
+    parsedMap[num] = {
+      number: num,
+      name,
+      birthDate,
+      birthTime,
+      gender,
+      deathDate,
+      deathTime,
+      raw: line
+    };
+  });
+
+  if (typeof window !== 'undefined') {
+    window.CUSTOM_ROSTER = { ...(window.CUSTOM_ROSTER || {}), ...parsedMap };
+  }
+  refreshRosterDisplay();
+  return parsedMap;
+}
+
 function getCombinedRosterPool() {
   const merged = {};
   if (typeof window !== 'undefined' && window.CUSTOM_ROSTER && typeof window.CUSTOM_ROSTER === 'object') {
@@ -54,7 +107,7 @@ function getPersonRecord(num) {
 }
 
 function formatProfileLabel(num) {
-  const n = Number(num);
+  const n = Number(num) || state.playerNumber || 1;
   const p =
     (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[n]) ||
     (typeof activeProfile !== 'undefined' && activeProfile && Number(activeProfile.number) === n ? activeProfile : null) ||
@@ -199,21 +252,13 @@ function refreshRosterDisplay() {
     typeof activeProfile !== 'undefined' && activeProfile && activeProfile.number
       ? activeProfile.number
       : state.playerNumber;
-  if (currentNum && (pool[currentNum] || (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[currentNum])) && typeof renderProfileByNumber === 'function') {
+  if (
+    currentNum &&
+    (pool[currentNum] || (typeof ROSTER !== 'undefined' && ROSTER && ROSTER[currentNum])) &&
+    typeof renderProfileByNumber === 'function'
+  ) {
     renderProfileByNumber(currentNum);
   }
-}
-
-if (typeof parseRosterText === 'function') {
-  const _origParseRosterText = parseRosterText;
-  parseRosterText = function (text) {
-    const res = _origParseRosterText(text);
-    if (res && typeof res === 'object' && typeof window !== 'undefined') {
-      window.CUSTOM_ROSTER = { ...(window.CUSTOM_ROSTER || {}), ...res };
-    }
-    refreshRosterDisplay();
-    return res;
-  };
 }
 
 async function fetchDefaultRosterIfNeeded() {
@@ -226,9 +271,7 @@ async function fetchDefaultRosterIfNeeded() {
     const res = await fetch('./danhsach.txt?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return;
     const text = await res.text();
-    if (typeof parseRosterText === 'function') {
-      parseRosterText(text);
-    }
+    parseRosterText(text);
     const total = Object.keys(getCombinedRosterPool()).length;
     const statusEl = document.getElementById('roster-status');
     if (statusEl && total > 0) {
@@ -248,9 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const reader = new FileReader();
       reader.onload = (ev) => {
         const content = String(ev.target.result || '');
-        if (typeof parseRosterText === 'function') {
-          parseRosterText(content);
-        }
+        parseRosterText(content);
         const total = Object.keys(getCombinedRosterPool()).length;
         const statusEl = document.getElementById('roster-status');
         if (statusEl) {
@@ -265,9 +306,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function getGroupByAge(age) {
-  if (age <= 17) return 'Nhóm dưới 18';
-  if (age < 40) return `Nhóm tuổi ${Math.floor(age / 10) * 10}s`;
-  if (age < 50) return 'Liên minh tuổi 40';
+  const n = Number(age);
+  if (!Number.isFinite(n)) return 'Nhóm mặc định';
+  if (n <= 17) return 'Nhóm dưới 18';
+  if (n < 40) return `Nhóm tuổi ${Math.floor(n / 10) * 10}s`;
+  if (n < 50) return 'Liên minh tuổi 40';
   return 'Nhóm lớn tuổi';
 }
 
@@ -330,15 +373,16 @@ function startGameWithSelected() {
     typeof activeProfile !== 'undefined' && activeProfile && activeProfile.number
       ? activeProfile.number
       : state.playerNumber;
-  const ageVal = state.age || num || 47;
+  const ageVal = Number(state.age || num || 47);
   enterCube(ageVal, getGroupByAge(ageVal), 3, num, TEAM_TARGET_SIZE);
 }
 
 function enterCube(age, group, trust, rosterNum, teamSize = TEAM_TARGET_SIZE) {
   clearInterval(state.timer);
-  state.age = age;
-  state.teamSize = teamSize;
-  const num = Number(rosterNum) || state.playerNumber || Number(age) || 47;
+  const parsedAge = Number(age) || Number(state.age) || 47;
+  state.age = parsedAge;
+  state.teamSize = Number(teamSize) || TEAM_TARGET_SIZE;
+  const num = Number(rosterNum) || Number(state.playerNumber) || parsedAge;
   state.playerNumber = num;
   if (typeof renderProfileByNumber === 'function') {
     renderProfileByNumber(num);
@@ -347,8 +391,8 @@ function enterCube(age, group, trust, rosterNum, teamSize = TEAM_TARGET_SIZE) {
   state.teamMembers = buildTeam80WithLeader(num, state.teamSize);
   const actualCount = state.teamMembers.length;
 
-  state.group = group || getGroupByAge(age);
-  state.trust = trust || (age >= 40 && age < 50 ? 4 : 3);
+  state.group = group || getGroupByAge(parsedAge);
+  state.trust = typeof trust === 'number' ? trust : (parsedAge >= 40 && parsedAge < 50 ? 4 : 3);
   if (typeof setNarrativeStage === 'function') setNarrativeStage('bribe');
 
   const who = formatProfileLabel(num);
