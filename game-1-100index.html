@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ages 1 - 100: Giành $250,000 (MrBeast Simulator)</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #151c2c;
+      --accent: #00d2ff;
+      --gold: #fbbf24;
+      --danger: #ef4444;
+      --success: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      background: var(--card);
+      border: 1px solid #2a364f;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    header {
+      text-align: center;
+      border-bottom: 1px solid #2a364f;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .data-status {
+      font-size: 0.85rem;
+      color: var(--success);
+      margin-top: 6px;
+    }
+    .stats-bar {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #0f1522;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      border: 1px solid #232d42;
+    }
+    .stat { text-align: center; }
+    .stat span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .stat strong { font-size: 1.15rem; color: var(--gold); }
+    .narration {
+      background: #101726;
+      border-left: 4px solid var(--accent);
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      line-height: 1.6;
+      font-size: 1.03rem;
+    }
+    .narration b { color: var(--gold); }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    button {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: white;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.15s;
+    }
+    button:hover { transform: translateY(-2px); filter: brightness(1.15); }
+    button.danger { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+    button.gold { background: linear-gradient(135deg, #d97706, #f59e0b); color: #000; }
+
+    /* Thanh thông tin chi tiết phòng khi bấm vào */
+    .room-inspector {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.95rem;
+    }
+    .room-inspector strong { color: var(--accent); }
+
+    .cubes-title {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cubes-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+    .cube {
+      min-height: 54px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      overflow: hidden;
+    }
+    .cube:hover { border-color: #fff; transform: scale(1.04); }
+    .cube .num {
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .cube .pname {
+      font-size: 0.68rem;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      margin-top: 2px;
+    }
+    .cube.me {
+      background: var(--gold);
+      color: #000;
+      border: 2px solid #fff;
+      transform: scale(1.06);
+      z-index: 2;
+    }
+    .cube.me .pname { color: #1e293b; font-weight: 700; }
+    .cube.ally { border-color: var(--accent); }
+    .cube.ally .num { color: var(--accent); }
+    .cube.out {
+      background: #2a1215;
+      border-color: #7f1d1d;
+      color: #ef4444;
+      text-decoration: line-through;
+      opacity: 0.45;
+    }
+    .cube.out .pname { color: #fca5a5; }
+
+    @media (max-width: 768px) {
+      .cubes-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AGES 1 - 100: AI SẼ GIÀNH $250,000?</h1>
+      <div class="data-status" id="data-status">Đang tải danh sách người chơi từ tệp .txt...</div>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat"><span>PHÒNG / NGƯỜI CHƠI</span><strong id="stat-age">--</strong></div>
+      <div class="stat"><span>NGƯỜI CÒN LẠI</span><strong id="stat-alive">100 / 100</strong></div>
+      <div class="stat"><span>ĐIỂM UY TÍN / LIÊN MINH</span><strong id="stat-trust">50</strong></div>
+      <div class="stat"><span>TIỀN MANG VỀ</span><strong id="stat-money">$0</strong></div>
+    </div>
+
+    <div class="narration" id="narration"></div>
+    <div class="choices" id="choices"></div>
+
+    <div class="room-inspector" id="room-inspector">
+      <span>💡 <b>Mẹo:</b> Bấm vào bất kỳ ô phòng nào bên dưới để xem tên và hoàn cảnh người chơi trong phòng đó.</span>
+    </div>
+
+    <div class="cubes-title">
+      <span>SƠ ĐỒ 100 CHIẾC HỘP KÍNH (PHÒNG + TÊN)</span>
+      <span>🟨 Bạn | 🟦 Đồng minh | ❌ Bị loại</span>
+    </div>
+    <div class="cubes-grid" id="cubes-grid"></div>
+  </div>
+
+  <script>
+    // =========================================================
+    // CẤU HÌNH TÊN 2 TỆP TXT TRONG REPO GITHUB CỦA BẠN
+    // =========================================================
+    const FILE_NAMES = './names.txt';     // Tệp 1: Danh sách tên (mỗi dòng 1 người)
+    const FILE_STORIES = './stories.txt'; // Tệp 2: Danh sách hoàn cảnh / vai trò (mỗi dòng 1 người)
+
+    let loadedNames = [];
+    let loadedStories = [];
+
+    let state = {
+      age: null,
+      trust: 50,
+      money: 0,
+      players: []
+    };
+
+    // Nạp dữ liệu từ 2 tệp .txt
+    async function loadTxtFiles() {
+      const statusEl = document.getElementById('data-status');
+      try {
+        const [resNames, resStories] = await Promise.all([
+          fetch(FILE_NAMES),
+          fetch(FILE_STORIES)
+        ]);
+
+        if (resNames.ok) {
+          const txt1 = await resNames.text();
+          loadedNames = txt1.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        }
+        if (resStories.ok) {
+          const txt2 = await resStories.text();
+          loadedStories = txt2.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        }
+
+        if (loadedNames.length > 0 || loadedStories.length > 0) {
+          statusEl.innerText = `✅ Đã nạp ${loadedNames.length} tên từ ${FILE_NAMES} & ${loadedStories.length} mô tả từ ${FILE_STORIES}`;
+        } else {
+          statusEl.style.color = '#fbbf24';
+          statusEl.innerText = `⚠️ Chưa tìm thấy ${FILE_NAMES} / ${FILE_STORIES} — đang dùng danh sách mẫu mặc định.`;
+        }
+      } catch (err) {
+        statusEl.style.color = '#fbbf24';
+        statusEl.innerText = `⚠️ Đang chạy chế độ mặc định (hãy mở trên GitHub Pages để nạp tệp .txt).`;
+      }
+
+      buildRoster(null);
+      startGame();
+    }
+
+    // Ghép tên và hoàn cảnh vào từng phòng 1 -> 100
+    function buildRoster(myAge) {
+      state.age = myAge;
+      state.trust = 50;
+      state.money = 0;
+      state.players = [];
+
+      for (let i = 1; i <= 100; i++) {
+        const customName = loadedNames[i - 1] || `Thí sinh #${i}`;
+        const customStory = loadedStories[i - 1] || getDefaultStory(i);
+        state.players.push({
+          age: i,
+          name: customName,
+          story: customStory,
+          alive: true,
+          ally: myAge ? (Math.abs(i - myAge) <= 5 && i !== myAge) : false
+        });
+      }
+      renderGrid();
+      updateStats();
+    }
+
+    function getDefaultStory(age) {
+      if (age <= 12) return "Muốn dùng tiền mua quà cho gia đình và đồ chơi.";
+      if (age <= 25) return "Sinh viên / người trẻ muốn trả học phí và khởi nghiệp.";
+      if (age <= 55) return "Trụ cột gia đình, muốn lo tương lai cho con cái và trả nợ.";
+      return "Muốn giúp đỡ con cháu và tận hưởng tuổi già an nhàn.";
+    }
+
+    function getPlayer(age) {
+      return state.players.find(p => p.age === age) || { age, name: `Thí sinh #${age}`, story: "" };
+    }
+
+    function formatTag(age) {
+      const p = getPlayer(age);
+      return `Phòng ${p.age} (${p.name})`;
+    }
+
+    function updateStats() {
+      const aliveCount = state.players.filter(p => p.alive).length;
+      if (state.age) {
+        const me = getPlayer(state.age);
+        document.getElementById('stat-age').innerText = `Phòng ${me.age} - ${me.name}`;
+      } else {
+        document.getElementById('stat-age').innerText = '--';
+      }
+      document.getElementById('stat-alive').innerText = `${aliveCount} / 100`;
+      document.getElementById('stat-trust').innerText = state.trust;
+      document.getElementById('stat-money').innerText = `$${state.money.toLocaleString()}`;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('cubes-grid');
+      grid.innerHTML = '';
+      state.players.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'cube';
+        if (!p.alive) div.classList.add('out');
+        else if (p.age === state.age) div.classList.add('me');
+        else if (p.ally) div.classList.add('ally');
+
+        div.title = `Phòng ${p.age}: ${p.name} - ${p.story}`;
+        div.innerHTML = `
+          <div class="num">#${p.age}</div>
+          <div class="pname">${p.name}</div>
+        `;
+        div.onclick = () => inspectRoom(p);
+        grid.appendChild(div);
+      });
+    }
+
+    function inspectRoom(p) {
+      const status = p.alive ? '<span style="color:var(--success)">● Đang thi đấu</span>' : '<span style="color:var(--danger)">✖ Đã bị loại</span>';
+      document.getElementById('room-inspector').innerHTML = `
+        <div><strong>Phòng ${p.age} — ${p.name}</strong>: ${p.story}</div>
+        <div>${status}</div>
+      `;
+    }
+
+    function eliminateSpecific(ages) {
+      ages.forEach(a => {
+        const p = state.players.find(x => x.age === a);
+        if (p && p.age !== state.age) p.alive = false;
+      });
+      renderGrid();
+      updateStats();
+    }
+
+    function eliminateRandom(count, protectAlly = false) {
+      let candidates = state.players.filter(p => p.alive && p.age !== state.age);
+      if (protectAlly) {
+        const nonAllies = candidates.filter(p => !p.ally);
+        if (nonAllies.length >= count) candidates = nonAllies;
+      }
+      candidates.sort(() => Math.random() - 0.5);
+      const outList = candidates.slice(0, count);
+      outList.forEach(p => p.alive = false);
+      renderGrid();
+      updateStats();
+      return outList;
+    }
+
+    function setScene(html, buttons) {
+      document.getElementById('narration').innerHTML = html;
+      const box = document.getElementById('choices');
+      box.innerHTML = '';
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.innerText = btn.text;
+        if (btn.cls) b.className = btn.cls;
+        b.onclick = btn.action;
+        box.appendChild(b);
+      });
+    }
+
+    // KHỞI ĐẦU
+    function startGame() {
+      buildRoster(null);
+      const picks = [14, 47, 64, 96];
+      setScene(
+        `<b>MrBeast:</b> "Phía sau tôi là 100 chiếc hộp kính từ Phòng 1 đến Phòng 100! Toàn bộ danh sách người chơi đã được xếp vào từng phòng. Chính các bạn sẽ quyết định ai xứng đáng mang về <b>$250,000</b>!"<br><br>Hãy chọn phòng và nhân vật của bạn để bắt đầu:`,
+        picks.map(age => ({
+          text: `Chọn Phòng ${age}: ${getPlayer(age).name}`,
+          action: () => {
+            buildRoster(age);
+            inspectRoom(getPlayer(age));
+            round1();
+          }
+        }))
+      );
+    }
+
+    // VÒNG 1
+    function round1() {
+      eliminateSpecific([1, 2, 3, 4, 5, 95, 97, 98, 89]);
+      setScene(
+        `<b>VÒNG 1: HY SINH HAY BỐC THĂM NGẪU NHIÊN</b><br>Sau 1 giờ, các em nhỏ và một số cụ cao tuổi đã rời hộp. <b>${formatTag(89)}</b> tự nguyện hy sinh vì tập thể, nhưng vẫn thiếu 9 người nữa! Nếu không đủ 10 người tự rút lui trong 10 phút, Chandler sẽ quay lồng cầu loại ngẫu nhiên <b>25 người</b>.`,
+        [
+          { text: "Tự nguyện bước ra nhường cơ hội", cls: "danger", action: () => gameOver("Bạn đã hy sinh cao cả ở Vòng 1 để cứu mọi người, nhưng hành trình kết thúc tại đây.") },
+          { text: "Kêu gọi lập liên minh cùng các phòng lân cận", action: () => { state.trust += 15; round1Result("Bạn tranh thủ kết bạn với các phòng xung quanh, tăng uy tín lên +15."); } },
+          { text: "Giữ im lặng, cầu nguyện lồng cầu không gọi số phòng mình", action: () => { round1Result("Bạn nín thở nhìn từng quả bóng bàn mang số phòng lăn ra khỏi lồng cầu..."); } }
+        ]
+      );
+    }
+
+    function round1Result(msg) {
+      const eliminated = eliminateRandom(36, true);
+      const sampleNames = eliminated.slice(0, 4).map(p => `#${p.age} (${p.name})`).join(', ');
+      setScene(
+        `${msg}<br><br><b>Kết quả:</b> Không đủ 10 người rút lui! Lồng cầu gọi tên nhiều thí sinh (trong đó có ${sampleNames}...) và sau đêm đầu tiên chỉ còn <b>55 người</b> bước sang Ngày 2!`,
+        [{ text: "Tiếp tục sang Vòng 2: Cám dỗ Đội trưởng", action: round2 }]
+      );
+    }
+
+    // VÒNG 2
+    function round2() {
+      setScene(
+        `<b>VÒNG 2: CÁM DỖ ĐỘI TRƯỞNG ($100,000)</b><br>Cả phòng không thể đồng thuận bầu ra người thắng. Mỗi hàng ngang chọn một Đội trưởng. MrBeast đặt <b>$100,000</b> tiền mặt trước mặt các Đội trưởng: <i>"Ai bước ra lấy tiền sẽ kéo theo TOÀN BỘ hàng của mình bị loại!"</i><br><br>Bạn đang được đề cử làm Đội trưởng hàng của mình. Bạn quyết định thế nào?`,
+        [
+          { text: "Làm Đội trưởng và lấy ngay $100,000!", cls: "gold", action: () => {
+            state.money = 100000;
+            gameOver("Bạn bước ra ôm trọn $100,000 tiền mặt! Cả hàng của bạn bị loại trong sự phẫn nộ, nhưng bạn đã giàu to!");
+          }},
+          { text: "Làm Đội trưởng và thề không phản bội đồng đội", action: () => {
+            state.trust += 20;
+            eliminateSpecific([30]);
+            eliminateRandom(18, true);
+            round2After(`Bạn đứng vững trước cám dỗ $100,000! Trong khi đó, Đội trưởng <b>${formatTag(30)}</b> đã lấy tiền và kéo cả hàng 20-30 bị loại.`);
+          }},
+          { text: "Nhường quyền Đội trưởng cho người khác", action: () => {
+            eliminateSpecific([30]);
+            eliminateRandom(18, true);
+            round2After(`Đội trưởng hàng bạn giữ vững lập trường, nhưng Đội trưởng <b>${formatTag(30)}</b> ở hàng khác đã phản bội để lấy $100,000, loại sạch hàng 20-30!`);
+          }}
+        ]
+      );
+    }
+
+    function round2After(msg) {
+      setScene(
+        `${msg}<br><br>Sau cú sốc phản bội, các liên minh bắt đầu hình thành cực kỳ căng thẳng. Quân số hiện tại còn <b>36 người</b>.`,
+        [{ text: "Sang Vòng 3: Vòng quay Sinh tử", action: round3 }]
+      );
+    }
+
+    // VÒNG 3
+    function round3() {
+      const target = state.players.find(p => p.alive && p.age !== state.age && !p.ally) || getPlayer(11);
+      setScene(
+        `<b>VÒNG 3: VÒNG QUAY SINH TỬ (LỌC CÒN TOP 20)</b><br>Vòng quay may rủi chỉ trúng phòng của bạn! Bạn đang cầm micro quyết định số phận của <b>${formatTag(target.age)}</b> (Hoàn cảnh: <i>"${target.story}"</i>). Nếu tha cho họ, họ sẽ cướp quyền điều khiển vòng quay và có thể loại ngược lại bạn!`,
+        [
+          { text: `Lạnh lùng loại ${target.name} để giữ quyền kiểm soát`, cls: "danger", action: () => {
+            state.trust -= 10;
+            eliminateSpecific([target.age, 100]);
+            eliminateRandom(14, true);
+            round3After(`Bạn đưa ra quyết định tàn nhẫn nhưng an toàn cho liên minh. Cả trường quay sững sờ khi bạn loại <b>${formatTag(target.age)}</b>, nhưng bạn đã bảo toàn lực lượng vào Top 20!`);
+          }},
+          { text: `Tha cho ${target.name} để giữ hình ảnh nhân hậu`, action: () => {
+            state.trust += 20;
+            eliminateSpecific([100]);
+            eliminateRandom(15, true);
+            round3After(`<b>${formatTag(target.age)}</b> cảm ơn bạn rối rít và giữ lời hứa không trả thù bạn. Bạn bước vào Top 20 với sự kính trọng của cả phòng!`);
+          }}
+        ]
+      );
+    }
+
+    function round3After(msg) {
+      setScene(
+        `${msg}<br><br><b>${formatTag(100)}</b> cũng bị loại ở lượt cuối và được MrBeast tặng $20,000 an ủi. Mối thù giữa các phe phái bùng nổ trước thềm Top 20.`,
+        [{ text: "Sang Vòng 4: Căn phòng Tối & Cái bẫy $250,000", action: round4 }]
+      );
+    }
+
+    // VÒNG 4
+    function round4() {
+      const rival42 = getPlayer(42);
+      setScene(
+        `<b>VÒNG 4: CĂN PHÒNG TỐI & CÁI BẪY $250,000</b><br>Tất cả 20 chiếc hộp bị kéo rèm đen kín mít. MrBeast đặt một cọc <b>$250,000</b> mới ở giữa sân khấu:<br><i>"Nếu DUY NHẤT 1 người bước ra trong 60 giây, người đó ăn trọn $250,000. Nếu có từ 2 người trở lên bước ra, tất cả sẽ bị loại tay trắng!"</i><br><br><b>${formatTag(42)}</b> đang hét lớn dọa dẫm mọi người không được bước ra...`,
+        [
+          { text: "Bước ra ở 2 giây cuối cùng để giành tiền!", cls: "gold", action: () => {
+            gameOver(`Khi rèm hạ xuống, cả bạn và ${rival42.name} (Phòng 42) đều đứng ngoài vạch đỏ! Cả hai cùng bị loại trắng tay!`);
+          }},
+          { text: "Ở yên trong hộp, không mắc bẫy", action: () => {
+            eliminateSpecific([42]);
+            const victim = eliminateRandom(1, true)[0];
+            setScene(
+              `<b>Quá khôn ngoan!</b> <b>${formatTag(42)}</b> bước ra nhưng <b>${victim ? formatTag(victim.age) : 'một đối thủ'}</b> đã bước ra ở 2 giây cuối để kéo chết chùm! Bạn an toàn tiến vào Top 18.`,
+              [{ text: "Sang Vòng 5: Chiếc cặp Tâm lý (Howie Mandel)", action: round5 }]
+            );
+          }}
+        ]
+      );
+    }
+
+    // VÒNG 5
+    function round5() {
+      const nextPlayer = state.players.find(p => p.alive && p.age !== state.age) || getPlayer(51);
+      setScene(
+        `<b>VÒNG 5: CHIẾC CẶP TÂM LÝ (DEAL OR NO DEAL)</b><br>Khách mời Howie Mandel mang ra 18 chiếc cặp (9 cặp An toàn, 9 cặp Bị loại). Đến lượt bạn mở cặp bí mật: bên trong ghi chữ <b>"BỊ LOẠI"</b>! <b>${formatTag(nextPlayer.age)}</b> đang nhìn thẳng vào mắt bạn và hỏi: <i>"Trong cặp của bạn ghi gì?"</i>`,
+        [
+          { text: "Nói dối tỉnh bơ: 'Cặp tôi AN TOÀN, đừng cướp!'", action: () => {
+            eliminateRandom(9, true);
+            setScene(
+              `<b>Đỉnh cao tâm lý chiến!</b> <b>${formatTag(nextPlayer.age)}</b> nghi ngờ bạn đang gài bẫy nên quyết định KHÔNG CƯỚP, sau đó tự bốc trúng cặp Bị loại! Bạn xuất sắc tiến thẳng vào <b>Top 9</b>!`,
+              [{ text: "Sang Vòng 6: Câu chuyện Đời tư & Bỏ phiếu", action: round6 }]
+            );
+          }},
+          { text: "Nói thật lòng: 'Cặp tôi BỊ LOẠI'", action: () => {
+            if (state.trust >= 75) {
+              eliminateRandom(9, true);
+              setScene(
+                `Vì uy tín của bạn quá cao (${state.trust} điểm), <b>${formatTag(nextPlayer.age)}</b> đã quyết định <b>CƯỚP CẶP</b> để hy sinh cứu bạn vào Top 9!`,
+                [{ text: "Sang Vòng 6: Câu chuyện Đời tư & Bỏ phiếu", action: round6 }]
+              );
+            } else {
+              gameOver(`Sự trung thực của bạn đáng trân trọng, nhưng ${nextPlayer.name} không cướp cặp và bạn chính thức bị loại ở Top 18.`);
+            }
+          }}
+        ]
+      );
+    }
+
+    // VÒNG 6
+    function round6() {
+      const me = getPlayer(state.age);
+      setScene(
+        `<b>VÒNG 6: CÂU CHUYỆN ĐỜI TƯ (TOP 9 $\\rightarrow$ TOP 5)</b><br>9 người cuối cùng chia sẻ lý do cần $250,000 và phải tự bỏ phiếu loại 4 người. Hoàn cảnh của bạn trong hồ sơ là: <i>"${me.story}"</i>.<br><br>Bạn sẽ trình bày thế nào trước cả phòng?`,
+        [
+          { text: "Chia sẻ chân thành hoàn cảnh của mình & cam kết bảo vệ đồng đội", action: () => {
+            state.trust += 25;
+            eliminateRandom(4, true);
+            finalRound();
+          }},
+          { text: "Tuyên bố mình xứng đáng nhất vì chơi chiến thuật giỏi", cls: "danger", action: () => {
+            gameOver("Cả phòng cho rằng bạn quá thực dụng so với hoàn cảnh khó khăn của những người khác. Bạn bị bỏ phiếu loại ở Top 9!");
+          }}
+        ]
+      );
+    }
+
+    // CHUNG KẾT
+    function finalRound() {
+      let alive = state.players.filter(p => p.alive);
+      while (alive.length > 5) {
+        const idx = alive.findIndex(p => p.age !== state.age);
+        alive[idx].alive = false;
+        alive = state.players.filter(p => p.alive);
+      }
+      renderGrid();
+      updateStats();
+
+      const finalistsText = alive.map(p => `<b>#${p.age} ${p.name}</b>`).join(', ');
+      const me = getPlayer(state.age);
+
+      setScene(
+        `<b>CHUNG KẾT: CHIẾC HỘP KHỔNG LỒ & SÚNG PHUN LỬA (TOP 5)</b><br>5 người cuối cùng (${finalistsText}) bước vào Chiếc hộp Khổng lồ ở giữa sân khấu. Đồng hồ đếm ngược 60 phút: nếu hết giờ mà vẫn còn hơn 1 người, súng phun lửa sẽ thiêu rụi <b>$250,000</b>!<br><br>Thời gian chỉ còn 5 phút, không ai chịu bỏ cuộc. Bạn đề xuất giải pháp gì?`,
+        [
+          { text: "Đề xuất 'Bầu chọn Xếp hạng' (Ranked-Choice Voting) trên giấy", cls: "gold", action: () => {
+            if (state.trust >= 80) {
+              state.money = 250000;
+              updateStats();
+              setScene(
+                `<b>CHÚC MỪNG NHÀ VÔ ĐỊCH — PHÒNG ${me.age} (${me.name})!</b><br>Sau khi tổng hợp phiếu xếp hạng của cả 5 người, với uy tín tuyệt đối (${state.trust} điểm) và sự bảo vệ đồng đội suốt từ Ngày 1, <b>BẠN ĐÃ GIÀNH CHIẾN THẮNG $250,000!</b><br>4 người còn lại mỗi người cũng nhận được $10,000 tiền thưởng từ MrBeast.`,
+                [{ text: "Chơi lại với nhân vật khác", action: startGame }]
+              );
+            } else {
+              state.money = 10000;
+              updateStats();
+              setScene(
+                `<b>Á QUÂN CHUNG CUỘC — PHÒNG ${me.age} (${me.name})!</b><br>Kết quả bầu chọn xếp hạng đưa bạn về vị trí thứ 2 sát nút! Bạn không giành được giải đặc biệt nhưng vẫn ra về với <b>$10,000</b> tiền thưởng danh dự từ MrBeast.`,
+                [{ text: "Chơi lại để giành $250,000", action: startGame }]
+              );
+            }
+          }},
+          { text: "Cố chấp ở lại đến giây cuối cùng, không thỏa hiệp", cls: "danger", action: () => {
+            gameOver("Đồng hồ điểm 00:00! Súng phun lửa bùng cháy thiêu rụi toàn bộ $250,000 ngay trước mắt cả 5 người!");
+          }}
+        ]
+      );
+    }
+
+    function gameOver(reason) {
+      const me = getPlayer(state.age);
+      if (me) me.alive = false;
+      renderGrid();
+      updateStats();
+      setScene(
+        `<b style="color: var(--danger);">PHÒNG ${me.age} (${me.name}) ĐÃ BỊ LOẠI!</b><br>${reason}<br><br>Tổng tiền mang về: <b>$${state.money.toLocaleString()}</b>.`,
+        [{ text: "Thử sức lại từ đầu", action: startGame }]
+      );
+    }
+
+    // Khởi chạy nạp tệp TXT khi mở trang
+    loadTxtFiles();
+  </script>
+</body>
+</html>
